@@ -1,0 +1,151 @@
+{
+  "$id": "third-party-registry.schema.json",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Engineering OS Third Party Registry",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "version",
+    "items"
+  ],
+  "properties": {
+    "version": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "items": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "name",
+          "type",
+          "source",
+          "source_url",
+          "decision",
+          "status",
+          "load_when",
+          "license",
+          "pinned_ref",
+          "risk",
+          "audit_file",
+          "eval_cases",
+          "conflicts_with",
+          "contributed_by",
+          "last_checked"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$"
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1
+          },
+          "type": {
+            "type": "string",
+            "enum": [
+              "skill",
+              "skill-pack",
+              "tool",
+              "pattern"
+            ]
+          },
+          "source": {
+            "type": "string",
+            "minLength": 1
+          },
+          "source_url": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uri"
+          },
+          "decision": {
+            "type": "string",
+            "enum": [
+              "adopt-optional",
+              "adapt-patterns",
+              "optional-stack-pack",
+              "tool-not-skill",
+              "reject"
+            ]
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "proposed",
+              "pending-audit",
+              "auditing",
+              "eval",
+              "approved-optional",
+              "adapted",
+              "rejected",
+              "deprecated",
+              "removed"
+            ]
+          },
+          "load_when": {
+            "type": "string",
+            "minLength": 1
+          },
+          "license": {
+            "type": "string",
+            "minLength": 1
+          },
+          "pinned_ref": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "risk": {
+            "type": "string",
+            "enum": [
+              "unknown",
+              "low",
+              "medium",
+              "high",
+              "critical"
+            ]
+          },
+          "audit_file": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "eval_cases": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "conflicts_with": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "contributed_by": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "last_checked": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date"
+          }
+        }
+      }
+    }
+  }
+}

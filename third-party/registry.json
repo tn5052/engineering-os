@@ -9,7 +9,15 @@
       "decision": "adopt-optional",
       "status": "pending-audit",
       "load_when": "Browser verification, screenshots, console logs",
-      "conflicts_with": []
+      "conflicts_with": [],
+      "source_url": null,
+      "license": "pending",
+      "pinned_ref": null,
+      "risk": "unknown",
+      "audit_file": null,
+      "eval_cases": [],
+      "contributed_by": null,
+      "last_checked": null
     },
     {
       "id": "anthropic-frontend-design",
@@ -19,7 +27,15 @@
       "decision": "adapt-patterns",
       "status": "pending-audit",
       "load_when": "UI design tasks",
-      "conflicts_with": []
+      "conflicts_with": [],
+      "source_url": null,
+      "license": "pending",
+      "pinned_ref": null,
+      "risk": "unknown",
+      "audit_file": null,
+      "eval_cases": [],
+      "contributed_by": null,
+      "last_checked": null
     },
     {
       "id": "anthropic-skill-creator",
@@ -29,7 +45,17 @@
       "decision": "adopt-optional",
       "status": "pending-audit",
       "load_when": "Creating or evaluating skills",
-      "conflicts_with": ["create-verify-skill"]
+      "conflicts_with": [
+        "create-verify-skill"
+      ],
+      "source_url": null,
+      "license": "pending",
+      "pinned_ref": null,
+      "risk": "unknown",
+      "audit_file": null,
+      "eval_cases": [],
+      "contributed_by": null,
+      "last_checked": null
     },
     {
       "id": "anthropic-mcp-builder",
@@ -39,7 +65,15 @@
       "decision": "adopt-optional",
       "status": "pending-audit",
       "load_when": "Only when building an MCP server",
-      "conflicts_with": []
+      "conflicts_with": [],
+      "source_url": null,
+      "license": "pending",
+      "pinned_ref": null,
+      "risk": "unknown",
+      "audit_file": null,
+      "eval_cases": [],
+      "contributed_by": null,
+      "last_checked": null
     },
     {
       "id": "superpowers",
@@ -49,7 +83,18 @@
       "decision": "adapt-patterns",
       "status": "pending-audit",
       "load_when": "Planning, TDD, debugging, and review patterns",
-      "conflicts_with": ["think-before-code", "debugging-root-cause"]
+      "conflicts_with": [
+        "think-before-code",
+        "debugging-root-cause"
+      ],
+      "source_url": null,
+      "license": "pending",
+      "pinned_ref": null,
+      "risk": "unknown",
+      "audit_file": null,
+      "eval_cases": [],
+      "contributed_by": null,
+      "last_checked": null
     },
     {
       "id": "vercel-react-best-practices",
@@ -59,7 +104,15 @@
       "decision": "optional-stack-pack",
       "status": "pending-audit",
       "load_when": "React or Next.js review and performance work",
-      "conflicts_with": []
+      "conflicts_with": [],
+      "source_url": null,
+      "license": "pending",
+      "pinned_ref": null,
+      "risk": "unknown",
+      "audit_file": null,
+      "eval_cases": [],
+      "contributed_by": null,
+      "last_checked": null
     },
     {
       "id": "context7",
@@ -69,7 +122,15 @@
       "decision": "tool-not-skill",
       "status": "pending-audit",
       "load_when": "Latest docs matched to installed package version",
-      "conflicts_with": []
+      "conflicts_with": [],
+      "source_url": null,
+      "license": "pending",
+      "pinned_ref": null,
+      "risk": "unknown",
+      "audit_file": null,
+      "eval_cases": [],
+      "contributed_by": null,
+      "last_checked": null
     },
     {
       "id": "cloudflare-security-audit",
@@ -79,7 +140,17 @@
       "decision": "adapt-patterns",
       "status": "pending-audit",
       "load_when": "Deep security audit",
-      "conflicts_with": ["security-audit"]
+      "conflicts_with": [
+        "security-audit"
+      ],
+      "source_url": null,
+      "license": "pending",
+      "pinned_ref": null,
+      "risk": "unknown",
+      "audit_file": null,
+      "eval_cases": [],
+      "contributed_by": null,
+      "last_checked": null
     },
     {
       "id": "pstack",
@@ -89,7 +160,17 @@
       "decision": "adapt-patterns",
       "status": "pending-audit",
       "load_when": "Mode routing, playbooks, verification patterns",
-      "conflicts_with": ["mode-router"]
+      "conflicts_with": [
+        "mode-router"
+      ],
+      "source_url": null,
+      "license": "pending",
+      "pinned_ref": null,
+      "risk": "unknown",
+      "audit_file": null,
+      "eval_cases": [],
+      "contributed_by": null,
+      "last_checked": null
     }
   ]
 }

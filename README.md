@@ -15,6 +15,10 @@ It covers manual install in an existing project, creating a new project, and cop
 
 Adapter support matrix: [adapters/README.md](adapters/README.md)
 
+Third party skills loop: [third-party/README.md](third-party/README.md)
+
+Contribute a third party skill: [third-party/CONTRIBUTING.md](third-party/CONTRIBUTING.md)
+
 ## Core Rule
 
 **No evidence, no done.**
@@ -68,7 +72,7 @@ python3 -m unittest discover -s tests -v
 | `adapters/` | Agent adapter support matrix |
 | `stack-packs/` | Stack-specific guidance |
 | `evals/` | Fixtures and eval plan |
-| `third-party/` | Third party skill registry and audit status |
+| `third-party/` | Third party skill registry, audit loop, contribution guide |
 | `provenance/` | External source tracking |
 | `docs/` | Master plan and usage guide |
 | `tests/` | Toolkit tests |
