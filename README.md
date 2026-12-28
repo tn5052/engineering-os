@@ -7,6 +7,12 @@ It supports two entry paths:
 1. **New project**: discover, design, bootstrap, build small verified slices.
 2. **Existing project**: safe entry, inventory, baseline, audit, triage, remediation, re-audit.
 
+## Start Here
+
+Read the usage guide first: [docs/how-to-use.md](docs/how-to-use.md)
+
+It covers manual install in an existing project, creating a new project, and copy-paste prompts for Claude Code, Codex, Cursor, Copilot, OpenCode, and Gemini CLI.
+
 ## Core Rule
 
 **No evidence, no done.**
@@ -60,9 +66,11 @@ python3 -m unittest discover -s tests -v
 | `adapters/` | Agent adapter notes |
 | `stack-packs/` | Stack-specific guidance |
 | `evals/` | Fixtures and eval plan |
+| `third-party/` | Third party skill registry and audit status |
 | `provenance/` | External source tracking |
+| `docs/` | Master plan and usage guide |
 | `tests/` | Toolkit tests |
 
 ## Status
 
-MVP implementation started. Core docs, schemas, playbooks, skills, CLI, gates, and tests are being built in this repo.
+MVP implementation started. Core docs, schemas, playbooks, skills, CLI, gates, and tests are being built in this repo. Adapter compiler is planned; manual install is the current supported way.
