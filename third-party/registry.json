@@ -1,0 +1,95 @@
+{
+  "version": 1,
+  "items": [
+    {
+      "id": "anthropic-webapp-testing",
+      "name": "Webapp Testing",
+      "type": "skill",
+      "source": "Anthropic Skills",
+      "decision": "adopt-optional",
+      "status": "pending-audit",
+      "load_when": "Browser verification, screenshots, console logs",
+      "conflicts_with": []
+    },
+    {
+      "id": "anthropic-frontend-design",
+      "name": "Frontend Design",
+      "type": "skill",
+      "source": "Anthropic Skills",
+      "decision": "adapt-patterns",
+      "status": "pending-audit",
+      "load_when": "UI design tasks",
+      "conflicts_with": []
+    },
+    {
+      "id": "anthropic-skill-creator",
+      "name": "Skill Creator",
+      "type": "skill",
+      "source": "Anthropic Skills",
+      "decision": "adopt-optional",
+      "status": "pending-audit",
+      "load_when": "Creating or evaluating skills",
+      "conflicts_with": ["create-verify-skill"]
+    },
+    {
+      "id": "anthropic-mcp-builder",
+      "name": "MCP Builder",
+      "type": "skill",
+      "source": "Anthropic Skills",
+      "decision": "adopt-optional",
+      "status": "pending-audit",
+      "load_when": "Only when building an MCP server",
+      "conflicts_with": []
+    },
+    {
+      "id": "superpowers",
+      "name": "Superpowers",
+      "type": "skill-pack",
+      "source": "Superpowers",
+      "decision": "adapt-patterns",
+      "status": "pending-audit",
+      "load_when": "Planning, TDD, debugging, and review patterns",
+      "conflicts_with": ["think-before-code", "debugging-root-cause"]
+    },
+    {
+      "id": "vercel-react-best-practices",
+      "name": "React Best Practices",
+      "type": "skill",
+      "source": "Vercel",
+      "decision": "optional-stack-pack",
+      "status": "pending-audit",
+      "load_when": "React or Next.js review and performance work",
+      "conflicts_with": []
+    },
+    {
+      "id": "context7",
+      "name": "Context7",
+      "type": "tool",
+      "source": "Context7",
+      "decision": "tool-not-skill",
+      "status": "pending-audit",
+      "load_when": "Latest docs matched to installed package version",
+      "conflicts_with": []
+    },
+    {
+      "id": "cloudflare-security-audit",
+      "name": "Cloudflare Security Audit Skill",
+      "type": "skill",
+      "source": "Cloudflare",
+      "decision": "adapt-patterns",
+      "status": "pending-audit",
+      "load_when": "Deep security audit",
+      "conflicts_with": ["security-audit"]
+    },
+    {
+      "id": "pstack",
+      "name": "pstack",
+      "type": "skill-pack",
+      "source": "Cursor pstack",
+      "decision": "adapt-patterns",
+      "status": "pending-audit",
+      "load_when": "Mode routing, playbooks, verification patterns",
+      "conflicts_with": ["mode-router"]
+    }
+  ]
+}
