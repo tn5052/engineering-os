@@ -1,326 +1,197 @@
-# How to Use Engineering OS
+# How To Use Engineering OS
 
-This guide shows the current supported way to use Engineering OS with any coding agent.
+## Simple Rule
 
-Status: the adapter compiler is not built yet. Manual install is the current way. Do not copy the whole toolkit into every project.
-
-Agent paths last checked: 2026-12-28. Verify again before relying on a new agent version.
-
-## Mental Model
-
-| Part | Where it lives | Purpose |
-| --- | --- | --- |
-| Engineering OS toolkit | One clone on your machine | Core rules, playbooks, skills, CLI |
-| Target project | Your app repo | Code, project docs, evidence |
-| Coding agent | Antigravity, Claude Code, Codex, Cursor, Copilot, OpenCode, Windsurf, Cline, Kilo Code, Kiro, and more | Reads instructions and does the work |
-| Evidence | Target project `.evidence/` | Proof that work was verified |
-
-Rule: one toolkit clone, many projects. Each project gets only small pointer files and its own docs.
-
-## 1. Clone Engineering OS Once
-
-```bash
-mkdir -p ~/tools
-git clone https://github.com/YOUR_GITHUB_USERNAME/engineering-os.git ~/tools/engineering-os
-cd ~/tools/engineering-os
-python3 tools/os.py validate --root .
-python3 -m unittest discover -s tests -v
-```
-
-Replace `YOUR_GITHUB_USERNAME` with your GitHub username.
-
-## 2. Install in an Existing Project
-
-Go to your existing project:
-
-```bash
-cd /path/to/your-project
-git status
-mkdir -p docs/engineering-os .evidence
-```
-
-Add this section to `AGENTS.md`. If the file does not exist, create it. If it exists, append this section. Do not overwrite project rules.
-
-```md
-## Engineering OS
-
-Toolkit path: `~/tools/engineering-os`
-
-Before editing code, read:
-
-1. `~/tools/engineering-os/AGENTS.md`
-2. `~/tools/engineering-os/core/mode-router.md`
-3. The matching playbook in `~/tools/engineering-os/playbooks/`
-4. The matching skill in `~/tools/engineering-os/skills/`
-
-Rules:
-
-- Classify first: new or existing, green/yellow/red risk, playbook, evidence.
-- Existing project: audit before change.
-- Audit mode is read-only unless I explicitly ask for fixes.
-- No evidence, no done.
-- Do not weaken, delete, skip, or rewrite tests to pass.
-- Do not add packages without dependency guard review.
-- Auth, payment, permissions, migrations, and production config are red risk.
-- Keep changes small. Fix root cause.
-- Project docs go in `docs/engineering-os/`.
-- Task evidence goes in `.evidence/<TASK-ID>/`.
-```
-
-For most agents, `AGENTS.md` is enough. Add a pointer file only if your agent needs one. See section 5.
-
-For Claude Code, add this to `CLAUDE.md`. Append if the file already exists.
-
-```md
-Read `AGENTS.md` first. Follow the Engineering OS section in it.
-```
-
-Add local generated folders to the target project `.gitignore`:
-
-```gitignore
-.engineering-os/
-.evidence/
-```
-
-Run doctor and read-only audit inventory:
-
-```bash
-python3 ~/tools/engineering-os/tools/os.py doctor --project .
-python3 ~/tools/engineering-os/tools/os.py audit --project . --out .engineering-os/audit
-```
-
-Then open your coding agent in the project root and use a prompt from section 4.
-
-## 3. Create a New Project With Engineering OS
-
-Create an empty project folder:
-
-```bash
-mkdir my-new-app
-cd my-new-app
-git init
-mkdir -p docs/engineering-os .evidence
-```
-
-Add the same `AGENTS.md` Engineering OS section from section 2. Add an agent pointer file only if your agent needs one.
-
-Then open your coding agent in the project root and paste the new project prompt from section 4. Fill the blanks first.
-
-The agent should create these project docs before large code:
+Do not start with code. Start with routing.
 
 ```text
-docs/engineering-os/
-  product-brief.md
-  architecture.md
-  design-system.md
-  roadmap.md
-  verify-recipe.md
-  decisions/
+New or existing?
+Green, yellow, or red risk?
+Which playbook?
+What proof will show done?
 ```
 
-## 4. Copy-Paste Prompts
+## Case 1: New Project
 
-### Existing Project Audit
-
-Use this first on any existing project. It is read-only.
+Prompt:
 
 ```text
-Use Engineering OS from ~/tools/engineering-os.
+Use Engineering OS new-project playbook.
+First define product, users, business rules, domain model, API, database, auth, threat model, stack decision, quality gates, bloat ratchet, and walking skeleton.
+Do not build full app before approval.
+```
 
-Mode: existing project audit.
-Audit is read-only. Do not edit code.
+Expected output:
 
-First read AGENTS.md, the Engineering OS AGENTS.md, core/mode-router.md,
-playbooks/existing-project-audit.md, and skills/existing-project-audit/SKILL.md.
+- Product brief
+- Domain model
+- Architecture decision
+- Database model
+- API contracts
+- Threat model
+- Verify recipe
+- Quality gate and bloat ratchet
+- First walking skeleton plan
 
-Run or read the doctor and audit inventory if available.
+## Case 2: Existing Project Audit
 
-Output:
-- Project inventory
+Prompt:
+
+```text
+Use Engineering OS existing-project-audit playbook in read-only mode.
+Do not change app code.
+Give inventory, baseline, architecture map, coverage ledger, blind spots, findings with evidence, debt ledger, code bloat candidate ledger, and remediation waves.
+```
+
+Expected output:
+
+- Inventory
 - Baseline
-- Architecture map
-- Coverage ledger: checked, not checked, blind spots
-- Findings with ID, severity, confidence, evidence, impact, fix, required test
+- Coverage ledger
+- Findings
+- Code bloat ledger
 - Debt ledger
 - Remediation waves
 
-Do not claim the project is fully secure.
-Do not fix anything in this step.
-```
+## Case 3: Fix Audit Findings
 
-### Fix One Finding
+Prompt:
 
 ```text
-Use Engineering OS from ~/tools/engineering-os.
-
-Mode: remediation.
-Fix only finding <FINDING-ID>.
-
-First confirm the finding with evidence. If it is false positive, stop and report.
-Create an evidence pack in .evidence/<TASK-ID>/.
-Write plan, blast radius, rollback, and tests before editing.
-Make the smallest root-cause fix.
-Run real verification commands.
-Do not weaken tests.
-Finish with evidence pack check and residual risks.
+Use Engineering OS remediation playbook.
+Fix only Wave 0 and Wave 1 findings first.
+One finding, one small slice.
+Add characterization tests before legacy refactor.
+Re-audit after fix and update evidence pack.
 ```
 
-### Add a Feature to Existing Project
+## Case 4: Feature
+
+Prompt:
 
 ```text
-Use Engineering OS from ~/tools/engineering-os.
-
-Mode: feature in existing project.
-Feature: <describe feature>
-Users: <who uses it>
-Must have: <list>
-Not now: <list>
-
-First classify risk and choose the playbook.
-Read the relevant existing code before planning.
-Check reuse before creating new functions or components.
-Check package need with dependency guard before adding any package.
-Write plan, acceptance criteria, logic tests, and evidence plan.
-Ask approval only for red-risk or unclear product decisions.
-Build in small verified slices.
-No evidence, no done.
+Use Engineering OS feature playbook and code-bloat-control Write mode.
+First clarify acceptance criteria, search reuse, map blast radius, design contract, set diff budget, and write tests.
+Build smallest vertical slice.
+Run simplify pass.
+Verify real browser or API flow.
 ```
 
-### Fix a Bug
+## Case 5: Bug Fix
+
+Prompt:
 
 ```text
-Use Engineering OS from ~/tools/engineering-os.
-
-Mode: bug fix.
-Bug: <what happens>
-Expected: <what should happen>
-Steps: <how to reproduce>
-
-First reproduce or prove the bug.
-Find root cause before editing.
-Add or identify a regression test.
-Make the smallest fix.
-Run the failing test and nearby tests.
-Create evidence pack with commands and residual risks.
+Use Engineering OS bug-fix playbook and code-bloat-control Write mode.
+Reproduce first, find root cause, write failing test, fix smallest diff, run simplify pass, verify related flows.
+Do not guess-fix. Do not add fallback that hides bug.
 ```
 
-### New Project
+## Case 6: Code Bloat Audit
+
+Prompt:
 
 ```text
-Use Engineering OS from ~/tools/engineering-os.
-
-Mode: new project.
-Idea: <your idea>
-Users: <who will use it>
-Must have: <core features>
-Not now: <out of scope>
-Stack preference: <stack or no preference>
-Design taste: <premium, minimal, playful, enterprise, or reference>
-Time or budget limit: <limit>
-
-First do discovery. Ask only blocking questions.
-Then propose 2 or 3 stack and architecture options with tradeoffs.
-Record the decision in docs/engineering-os/decisions/.
-Create product brief, architecture, database design, design system,
-component list, roadmap, and verify recipe before large code.
-Check latest package versions and docs before choosing packages.
-Build slice by slice. Each slice needs tests and evidence.
-Stop AI slop: no generic design, no fake data as final, no placeholder done.
+Use Engineering OS code-cleanup playbook in Audit mode.
+Do not change code.
+Measure baseline, inventory protected surface, run dead code and duplication tools, classify bloat types, and give candidate ledger with evidence, confidence, value, risk, proof needed, and decision.
+Low confidence means probe or keep, not delete.
 ```
 
-### Review a Change
+Expected output:
+
+- Baseline metrics
+- Protected surface
+- Candidate ledger
+- Priority order
+- Cleanup batch plan
+- Blind spots
+
+## Case 7: Code Cleanup
+
+Prompt:
 
 ```text
-Use Engineering OS from ~/tools/engineering-os.
-
-Mode: review.
-Review the current diff only. Do not edit code.
-
-Check correctness, security, business logic, tests, package changes,
-duplication, blast radius, and evidence quality.
-Findings first, ordered by severity, with file and line evidence.
-Say clearly what was not checked.
+Use Engineering OS code-cleanup playbook in Cleanup mode.
+Scope is [module or candidate IDs].
+Freeze behavior first.
+Clean one bloat class per batch.
+After each batch run tests, protected surface check, re-run finding tool, update ledger and baseline.
+Stop if scope expands or public contract may change.
 ```
 
-## 5. Agent Support Matrix
+## Case 8: Rewrite Decision
 
-Canonical source is project `AGENTS.md`. Pointer files stay small.
+Prompt:
 
-### Primary Support
+```text
+Use code-bloat-control Rewrite mode.
+First prove module isolation, frozen behavior checks, protected API, dropped behavior, old versus new comparison plan, and rollback.
+Do not rewrite auth, payment, order, stock, permission, or migration code on weak tests.
+```
 
-| Agent | Instructions | Skills Folder |
-| --- | --- | --- |
-| Google Antigravity | `AGENTS.md`, optional `.agents/rules/*.md` | `.agents/skills/<name>/SKILL.md` |
-| Claude Code | `CLAUDE.md` pointer to `AGENTS.md` | `.claude/skills/<name>/SKILL.md` |
-| Codex | `AGENTS.md` | `.agents/skills/<name>/SKILL.md` |
-| Cursor | `AGENTS.md` or `.cursor/rules/*.mdc` | `.agents/skills/` or `.cursor/skills/` |
-| GitHub Copilot | `AGENTS.md` or `.github/copilot-instructions.md` | `.github/skills/`, `.agents/skills/`, or `.claude/skills/` |
-| OpenCode | `AGENTS.md` | `.opencode/skills/`, `.agents/skills/`, or `.claude/skills/` |
-| Windsurf / Devin Desktop | `AGENTS.md`, optional `.devin/rules/*.md` | Agent skills where supported |
-| Cline | `AGENTS.md`, `.clinerules/`, or `.cline/rules/` | `.cline/skills/`, `.agents/skills/`, or `.claude/skills/` |
-| Kilo Code | `AGENTS.md` | `.kilo/skills/` or `.agents/skills/` |
-| Kiro | `AGENTS.md` steering or `.kiro/steering/*.md` | `.kiro/skills/<name>/SKILL.md` |
+## Daily Flow
 
-Notes:
+```text
+Route task
+-> Plan
+-> Reuse search
+-> Build small slice
+-> Simplify pass
+-> Run quality gate
+-> Check diff bloat
+-> Verify real flow
+-> Independent review
+-> Evidence pack
+```
 
-- Antigravity replaces Gemini CLI in this toolkit. Antigravity may read `GEMINI.md` for compatibility, but Engineering OS uses `AGENTS.md` as canonical.
-- Shared skills should prefer `.agents/skills/` where supported.
-- Claude Code skills go in `.claude/skills/` until the compiler generates them.
-- Cursor `.mdc` rules need frontmatter. Plain `AGENTS.md` is simpler for manual install.
+## Commands
 
-### Secondary Support
-
-| Agent | Setup | Warning |
-| --- | --- | --- |
-| Zed | `AGENTS.md` | Zed reads one project instruction file by priority. Old `.rules` style files can shadow `AGENTS.md`. |
-| JetBrains Junie | `AGENTS.md` or `.junie/AGENTS.md` | `.junie/AGENTS.md` can be exclusive. Make it a pointer or do not create it. |
-| Aider | `.aider.conf.yml` with `read: AGENTS.md` | No automatic `AGENTS.md` discovery. |
-| Continue | `.continue/rules/*.md` | Verify current maintenance status before targeting. |
-
-### Legacy
-
-| Agent | Decision |
-| --- | --- |
-| Gemini CLI | Do not target. Use Google Antigravity. |
-| Roo Code | Discontinued. Legacy pointer only. |
-
-Do not maintain many copies of the rules. One source: `AGENTS.md` plus the toolkit.
-
-## 6. Daily Flow
-
-| Work | Start with |
-| --- | --- |
-| New idea | New project prompt |
-| Old project, unknown state | Existing project audit prompt |
-| Audit finding | Fix one finding prompt |
-| New feature | Feature prompt |
-| Bug | Bug prompt |
-| Before merge | Review prompt |
-
-## 7. Do Not Do This
-
-- Do not copy the whole Engineering OS repo into every app.
-- Do not let audit mode edit code.
-- Do not accept done without commands and evidence.
-- Do not install third party skills blindly. Check `third-party/registry.json` first.
-- Do not let the agent add packages from memory. Latest version and docs must be checked.
-- Do not do a big rewrite before audit and approval.
-
-## 8. Future Install Command
-
-Planned, not built yet:
+Validate Engineering OS:
 
 ```bash
-engineering-os install --project . --agent antigravity
-engineering-os install --project . --agent claude-code
-engineering-os install --project . --agent codex
-engineering-os install --project . --agent cursor
-engineering-os install --project . --agent copilot
-engineering-os install --project . --agent opencode
-engineering-os install --project . --agent windsurf
-engineering-os install --project . --agent cline
-engineering-os install --project . --agent kilo-code
-engineering-os install --project . --agent kiro
+python3 tools/os.py validate --root .
 ```
 
-The compiler will generate agent files from core. Until then, manual pointer files are the supported install.
+Project doctor:
+
+```bash
+python3 tools/os.py doctor --project /path/to/project
+```
+
+Audit inventory:
+
+```bash
+python3 tools/os.py audit --project /path/to/project --out /path/to/project/.engineering-os/audit
+```
+
+Diff bloat check:
+
+```bash
+python3 gates/check_diff_bloat.py --project /path/to/project --mode warn
+python3 gates/check_diff_bloat.py --project /path/to/project --mode block --max-files 20 --max-added 1000 --max-net 800
+```
+
+Test weakening check:
+
+```bash
+python3 gates/check_test_weakening.py /path/to/project
+```
+
+Evidence pack:
+
+```bash
+python3 tools/os.py new-task --id TASK-001 --title "Task title" --playbook feature --risk yellow
+python3 tools/os.py check-evidence --pack .evidence/TASK-001
+```
+
+## Do Not Do
+
+- Do not ask agent to fix whole project in one prompt.
+- Do not skip audit for existing project.
+- Do not accept done without evidence.
+- Do not allow test weakening.
+- Do not allow big rewrite before audit and approval.
+- Do not delete code only because a tool flagged it.
+- Do not chase line count when clarity or safety drops.
+- Do not mix mega cleanup with feature or urgent bug fix.

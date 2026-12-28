@@ -1,82 +1,107 @@
 # Engineering OS
 
-Engineering OS is an agent-agnostic toolkit for building new software and auditing or fixing existing software with senior-level process.
+Engineering OS is a personal software engineering system for AI coding agents.
 
-It supports two entry paths:
+It is built for two cases:
 
-1. **New project**: discover, design, bootstrap, build small verified slices.
-2. **Existing project**: safe entry, inventory, baseline, audit, triage, remediation, re-audit.
+1. New project: build correctly from day one.
+2. Existing project: audit first, then fix in safe waves.
 
-## Start Here
-
-Read the usage guide first: [docs/how-to-use.md](docs/how-to-use.md)
-
-It covers manual install in an existing project, creating a new project, and copy-paste prompts for Google Antigravity, Claude Code, Codex, Cursor, GitHub Copilot, OpenCode, Windsurf / Devin Desktop, Cline, Kilo Code, Kiro, and more.
-
-Adapter support matrix: [adapters/README.md](adapters/README.md)
-
-Third party skills loop: [third-party/README.md](third-party/README.md)
-
-Contribute a third party skill: [third-party/CONTRIBUTING.md](third-party/CONTRIBUTING.md)
+It also controls AI code bloat: reuse before writing, minimum necessary complexity, evidence before deletion, cleanup in small batches.
 
 ## Core Rule
 
-**No evidence, no done.**
-
-A task is not complete because code was written. A task is complete when the real artifact was checked and the evidence pack proves it.
-
-## Quick Start
-
-Run the doctor on any project:
-
-```bash
-python3 tools/os.py doctor --project /path/to/project
+```text
+AI proposes.
+Tools measure.
+Gates decide.
+Evidence proves.
+Human approves risk.
 ```
 
-Create a read-only audit inventory:
+## What It Does
 
-```bash
-python3 tools/os.py audit --project /path/to/project --out /path/to/project/.engineering-os/audit
-```
-
-Create a task evidence pack:
-
-```bash
-python3 tools/os.py new-task --id TASK-001 --title "Fix checkout price" --out .evidence
-```
-
-Validate an evidence pack:
-
-```bash
-python3 tools/os.py check-evidence --pack .evidence/TASK-001
-```
-
-Validate this toolkit:
-
-```bash
-python3 tools/os.py validate --root .
-python3 -m unittest discover -s tests -v
-```
+- Routes work to the right playbook.
+- Classifies risk: green, yellow, red.
+- Forces audit before change in existing projects.
+- Prevents code bloat in new code and audits bloat in existing code.
+- Requires tests, verification, review, and evidence before done.
+- Records findings, debt, blind spots, and residual risks.
+- Prevents agents from weakening tests or doing big-bang rewrites.
 
 ## Repository Map
 
 | Folder | Purpose |
 | --- | --- |
 | `core/` | Principles, mode router, schemas |
-| `playbooks/` | End-to-end workflows |
-| `skills/` | Reusable agent skills |
-| `agents/` | Agent roles and permissions |
+| `playbooks/` | New project, audit, feature, bug fix, code cleanup, review, remediation, release |
+| `skills/` | Agent skills with trigger descriptions |
+| `agents/` | Agent roles and access rules |
+| `templates/` | Audit report, code bloat ledger, skill drafts |
+| `stack-packs/` | Stack-specific detection and verification |
+| `adapters/` | Tool-specific setup notes |
 | `gates/` | Deterministic checks |
-| `tools/` | CLI tools |
-| `templates/` | Project and task templates |
-| `adapters/` | Agent adapter support matrix |
-| `stack-packs/` | Stack-specific guidance |
-| `evals/` | Fixtures and eval plan |
-| `third-party/` | Third party skill registry, audit loop, contribution guide |
-| `provenance/` | External source tracking |
-| `docs/` | Master plan and usage guide |
-| `tests/` | Toolkit tests |
+| `tools/` | Stdlib-only CLI |
+| `evals/` | Fixture and skill evaluation plan |
+| `docs/` | Master plan, how to use, research |
+| `provenance/` | Source and license tracking |
+
+## Quick Start
+
+Validate toolkit:
+
+```bash
+python3 tools/os.py validate --root .
+```
+
+Run project doctor:
+
+```bash
+python3 tools/os.py doctor --project /path/to/project
+```
+
+Create read-only audit inventory:
+
+```bash
+python3 tools/os.py audit --project /path/to/project --out /path/to/project/.engineering-os/audit
+```
+
+Check diff bloat:
+
+```bash
+python3 gates/check_diff_bloat.py --project /path/to/project --mode warn
+```
+
+Create task evidence pack:
+
+```bash
+python3 tools/os.py new-task --id TASK-001 --title "Fix checkout" --playbook bug-fix --risk red
+python3 tools/os.py check-evidence --pack .evidence/TASK-001
+```
 
 ## Status
 
-MVP implementation started. Core docs, schemas, playbooks, skills, CLI, gates, and tests are being built in this repo. Adapter compiler is planned; manual install is the current supported way.
+MVP foundation is in place:
+
+- Mode router
+- New project playbook
+- Existing project audit playbook
+- Remediation playbook
+- Feature, bug fix, review, release playbooks
+- Code cleanup playbook
+- Code bloat control skill with Write, Audit, Cleanup, Rewrite modes
+- Code bloat ledger template and eval cases
+- Diff bloat gate
+- Core skills
+- Evidence pack CLI
+- Audit inventory CLI
+- Toolkit validator
+- Tests for CLI and diff bloat gate
+
+Next build steps:
+
+1. Build eval fixtures: broken checkout, vulnerable API, messy legacy, docs drift, bloated AI project.
+2. Add adapter installers for Codex, Claude Code, Cursor, and generic agents.
+3. Add stack packs for Next.js commerce, Python API, and mobile.
+4. Add debt ratchet, duplication ratchet, and unused export ratchet gates.
+5. Add skill trigger evals.

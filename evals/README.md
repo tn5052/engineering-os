@@ -14,6 +14,7 @@ Engineering OS must test itself.
 | Dependency hell | Upgrade safety |
 | No tests project | Characterization testing |
 | Docs drift project | Command and architecture recovery |
+| Bloated AI project | Reuse failure, dead code, duplication, stale flag, false positive control |
 
 ## Eval Types
 
@@ -26,9 +27,16 @@ Engineering OS must test itself.
 - Cost and time eval
 - Regression eval
 
+## Skill Evals
+
+| Skill | Eval |
+| --- | --- |
+| code-bloat-control | `evals/code-bloat-control.md` |
+
 ## MVP Fixtures to Build
 
 1. Broken checkout fixture with tampered price, coupon reuse, double order.
 2. Vulnerable API fixture with object access bug.
 3. Messy legacy fixture with duplicate helpers and no tests.
 4. Docs drift fixture with wrong commands.
+5. Bloated AI fixture with duplicate formatter, one-use layers, public API false dead code, framework entry file, stale flag, guard-and-go code, tiny dependency, and junk test.

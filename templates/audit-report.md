@@ -17,6 +17,7 @@
 - Environments:
 - External services:
 - Risk areas:
+- Protected surface:
 
 ## Baseline
 
@@ -29,6 +30,15 @@
 | Dependencies |  |
 | Secrets |  |
 | Performance |  |
+| Source files |  |
+| Source lines |  |
+| Duplicated lines percent |  |
+| Unused files |  |
+| Unused exports |  |
+| Unused dependencies |  |
+| Complexity hotspots |  |
+| Largest file |  |
+| Stale flags or config |  |
 
 ## Coverage Ledger
 
@@ -39,6 +49,7 @@
 | Database |  |  |  |  |
 | Backend |  |  |  |  |
 | Frontend |  |  |  |  |
+| Code bloat |  |  |  |  |
 | Dependencies |  |  |  |  |
 | Testing |  |  |  |  |
 | DevOps |  |  |  |  |
@@ -51,6 +62,17 @@
 
 | ID | Severity | Confidence | Title | Evidence | Fix | Test |
 | --- | --- | --- | --- | --- | --- | --- |
+
+## Code Bloat Ledger
+
+Use `templates/code-bloat-ledger.md` when bloat lane is in scope.
+
+- Baseline recorded:
+- Candidate count:
+- High confidence delete candidates:
+- Probe candidates:
+- Keep candidates with owner and expiry:
+- Protected surface confidence:
 
 ## Debt Ledger
 
