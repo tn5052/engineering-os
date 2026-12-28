@@ -4,13 +4,22 @@ Engineering OS has one core. Agent-specific files are installed from core skills
 
 Last checked: 2026-12-28. Verify paths again before adding a new agent target, because agent tools change fast.
 
+New user? Start with [Quick Start](../docs/quick-start.md). It covers clone, install, update, check, and uninstall.
+
 ## Install: Simple Way
+
+Clone the toolkit once:
+
+```bash
+mkdir -p ~/tools
+git clone https://github.com/tn5052/engineering-os.git ~/tools/engineering-os
+```
 
 Go to your project folder, then run one command with your agent name:
 
 ```bash
-cd /path/to/your/project
-python3 "/path/to/engineering-os/tools/install_adapter.py" freebuff
+cd ~/projects/my-app
+python3 ~/tools/engineering-os/tools/install_adapter.py freebuff
 ```
 
 Change `freebuff` to `codex`, `claude`, `cursor`, `antigravity`, `copilot`, `opencode`, or `generic`.
@@ -18,20 +27,20 @@ Change `freebuff` to `codex`, `claude`, `cursor`, `antigravity`, `copilot`, `ope
 Check drift later, from your project folder:
 
 ```bash
-python3 "/path/to/engineering-os/tools/install_adapter.py" check
+python3 ~/tools/engineering-os/tools/install_adapter.py check
 ```
 
 List agents:
 
 ```bash
-python3 "/path/to/engineering-os/tools/install_adapter.py" list
+python3 ~/tools/engineering-os/tools/install_adapter.py list
 ```
 
-Full simple guide: `docs/quick-start.md`.
+Cloned somewhere else? Replace `~/tools/engineering-os` with your clone path. If the path has spaces, wrap it in quotes.
 
 ## Install: Old Flag Way
 
-Still supported for scripts and CI:
+Still supported for scripts and CI, from inside the toolkit clone:
 
 ```bash
 python3 tools/install_adapter.py --toolkit . --project /path/to/project --agent freebuff

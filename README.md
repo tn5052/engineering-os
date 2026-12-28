@@ -1,45 +1,19 @@
 # Engineering OS
 
-Engineering OS is a personal software engineering system for AI coding agents.
+Skills, playbooks, and gates that make AI coding agents work like senior engineers: audit first, small diffs, no code bloat, evidence before done.
 
-It is built for two cases:
+[Quick Start](docs/quick-start.md) · [How To Use](docs/how-to-use.md) · [Adapters](adapters/README.md) · [Gates](gates/README.md) · [Evals](evals/README.md) · [Third-Party Skills](third-party/README.md) · [Master Plan](docs/master-plan.md)
 
-1. New project: build correctly from day one.
-2. Existing project: audit first, then fix in safe waves.
+## What Is This?
 
-It also controls AI code bloat: reuse before writing, minimum necessary complexity, evidence before deletion, cleanup in small batches.
-It also controls architecture drift: public entry points, one-way dependencies, baseline old violations, block new violations.
-It also controls performance and accessibility: budgets per critical route, measured metrics, axe counts, keyboard proof.
-It also controls design drift: tokens, components, states, responsive layout, focus, content consistency.
-It also controls database and API risk: server-owned money and permission, object access, constraints, idempotency, pagination, migration safety.
-It also controls test quality: green tests are not proof, tests must fail when behavior breaks.
-It also controls token cost: smallest useful context, skill budget, model routing, summary before raw logs.
+Engineering OS is a toolkit you install into your project for your AI coding agent. It works for two cases:
 
-## Add To Your Project
+1. **New project**: build correctly from day one, with architecture, database, API, design, and quality decisions before full build.
+2. **Existing project**: audit first in read-only mode, then fix findings in safe small waves.
 
-Only 3 steps. Full guide: `docs/quick-start.md`.
+It controls the common AI coding failures: code bloat, duplicate helpers, dead code, architecture drift, slow and inaccessible UI, unsafe database and API logic, weak tests, secret leaks, and token waste.
 
-```bash
-cd /path/to/your/project
-python3 "/path/to/engineering-os/tools/install_adapter.py" freebuff
-```
-
-Change `freebuff` to your agent: `codex`, `claude`, `cursor`, `antigravity`, `copilot`, `opencode`, or `generic`.
-
-Then open the agent in your project and paste:
-
-```text
-Use Engineering OS. First route this task: new or existing, risk, playbook, skills, gates, evidence.
-If existing project, audit read-only first. Do not change code yet.
-```
-
-Check install later, from your project folder:
-
-```bash
-python3 "/path/to/engineering-os/tools/install_adapter.py" check
-```
-
-## Core Rule
+Core rule:
 
 ```text
 AI proposes.
@@ -49,131 +23,165 @@ Evidence proves.
 Human approves risk.
 ```
 
-## What It Does
+## Install In 1 Minute
 
-- Routes work to the right playbook.
-- Classifies risk: green, yellow, red.
-- Forces audit before change in existing projects.
-- Prevents code bloat in new code and audits bloat in existing code.
-- Enforces architecture boundaries with executable rules, public entry points, and baseline ratchet.
-- Enforces performance and accessibility budgets with measured metrics and baseline ratchet.
-- Enforces design system reuse, component states, responsive layout, and focus proof.
-- Evaluates database and API safety before schema, endpoint, auth, webhook, or job change.
-- Judges test strength: FAIL_TO_PASS, PASS_TO_PASS, assertion quality, mutation on critical logic.
-- Runs deterministic gates for diff, scope, secrets, duplication, unused exports, debt, migration, dependency, and token budget.
-- Tests itself with broken fixtures, clean control, and real agent eval scoring.
-- Installs skills into agent layouts and checks adapter drift by hash.
-- Tracks third-party skills as supply chain: audit, eval, pin, approve, or adapt pattern into core.
-- Requires tests, verification, review, and evidence before done.
-- Records findings, debt, blind spots, and residual risks.
-- Prevents agents from weakening tests or doing big-bang rewrites.
+You need Git and Python 3.9 or newer. No pip install needed.
+
+Clone the toolkit once:
+
+```bash
+mkdir -p ~/tools
+git clone https://github.com/tn5052/engineering-os.git ~/tools/engineering-os
+```
+
+Go to your project and install for your agent:
+
+```bash
+cd ~/projects/my-app
+python3 ~/tools/engineering-os/tools/install_adapter.py freebuff
+```
+
+Change `freebuff` to your agent: `codex`, `claude`, `cursor`, `antigravity`, `copilot`, `opencode`, or `generic`.
+
+Then open your agent in the project and paste:
+
+```text
+Use Engineering OS. First route this task: new or existing, risk, playbook, skills, gates, evidence.
+If existing project, audit read-only first. Do not change code yet.
+```
+
+Full guide with update, check, uninstall, and Windows notes: [docs/quick-start.md](docs/quick-start.md).
+
+## Supported Agents
+
+| Agent | Install word | Pointer file | Skills folder |
+| --- | --- | --- | --- |
+| Freebuff | `freebuff` | `AGENTS.md` | `.agents/skills/` |
+| Codex | `codex` | `AGENTS.md` | `.agents/skills/` |
+| Claude Code | `claude` | `CLAUDE.md` | `.claude/skills/` |
+| Cursor | `cursor` | `.cursor/rules/engineering-os.mdc` | `.cursor/skills/` |
+| Google Antigravity | `antigravity` | `.agents/rules/engineering-os.md` | `.agents/skills/` |
+| GitHub Copilot | `copilot` | `.github/muse-instructions.md` | `.github/skills/` |
+| OpenCode | `opencode` | `AGENTS.md` | `.opencode/skills/` |
+| Any other agent | `generic` | `ENGINEERING_OS.md` | `.engineering-os/skills/` |
+
+Details, secondary agents, and drift rules: [adapters/README.md](adapters/README.md).
+
+## What Gets Installed In Your Project
+
+Only skills plus a small pointer. The whole toolkit is not copied into your app.
+
+| File or folder | Purpose |
+| --- | --- |
+| Pointer file, for example `AGENTS.md` | Small Engineering OS block between markers. Existing file text is kept. |
+| Skills folder, for example `.agents/skills/` | Copied skills. Freebuff loads them as `/skill:<name>`. |
+| `.engineering-os/adapter-manifest.json` | Hash list for drift check. |
+
+Check install later, from your project folder:
+
+```bash
+python3 ~/tools/engineering-os/tools/install_adapter.py check
+```
+
+## What It Controls
+
+| Problem | Skill or system |
+| --- | --- |
+| Agent starts coding without routing or risk check | [mode-router](skills/mode-router/SKILL.md) |
+| Existing project changed before audit | [existing-project-audit](skills/existing-project-audit/SKILL.md) |
+| AI code bloat, duplicates, dead code | [code-bloat-control](skills/code-bloat-control/SKILL.md) |
+| Deep imports, client importing server code, cycles | [architecture-boundaries](skills/architecture-boundaries/SKILL.md) |
+| Slow pages, heavy images, keyboard and axe blockers | [performance-accessibility-gate](skills/performance-accessibility-gate/SKILL.md) |
+| Inconsistent UI, one-off components, broken states | [design-system-gate](skills/design-system-gate/SKILL.md) |
+| Client controlling price, role, stock, or owner | [database-api-evaluator](skills/database-api-evaluator/SKILL.md) |
+| Green tests that prove nothing | [test-quality-gate](skills/test-quality-gate/SKILL.md) |
+| Auth, IDOR, secrets, upload, webhook risk | [security-audit](skills/security-audit/SKILL.md) |
+| Reading whole repo and burning tokens | [token-cost-control](skills/token-cost-control/SKILL.md) |
+| Deterministic checks in CI | [gates/README.md](gates/README.md) |
+| Blind installing third-party skills | [third-party/README.md](third-party/README.md) |
+
+Daily flow:
+
+```text
+Route task
+-> Plan
+-> Reuse search
+-> Build small slice
+-> Simplify pass
+-> Run matching gates
+-> Verify real flow
+-> Independent review
+-> Evidence pack
+```
+
+Prompts for feature, bug fix, cleanup, audit, and remediation: [docs/how-to-use.md](docs/how-to-use.md).
+
+## Documentation Map
+
+| Doc | Use it when |
+| --- | --- |
+| [Quick Start](docs/quick-start.md) | First install, update, check, uninstall |
+| [How To Use](docs/how-to-use.md) | Daily prompts for audit, feature, bug fix, cleanup |
+| [Adapters](adapters/README.md) | Agent support table and install details |
+| [Gates](gates/README.md) | CI checks: diff, scope, secrets, duplication, migration, token budget |
+| [Evals](evals/README.md) | Broken fixtures and real agent scoring |
+| [Third-Party Skills](third-party/README.md) | Registry, audits, contribution loop |
+| [Stack Packs](stack-packs/README.md) | Next.js commerce, Python API, mobile, web, backend |
+| [Master Plan](docs/master-plan.md) | Full system design and decisions |
 
 ## Repository Map
 
 | Folder | Purpose |
 | --- | --- |
-| `core/` | Principles, mode router, schemas |
-| `playbooks/` | New project, audit, feature, bug fix, code cleanup, review, remediation, release |
-| `skills/` | Agent skills with trigger descriptions |
-| `agents/` | Agent roles and access rules |
-| `templates/` | Audit report, ledgers, scorecards, configs, skill drafts |
-| `stack-packs/` | Next.js commerce, Python API, mobile, web, backend |
-| `adapters/` | Agent install targets and drift rules |
-| `gates/` | Deterministic checks |
-| `tools/` | Stdlib-only CLI, fixture checker, agent eval, adapter installer, registry updater |
-| `evals/` | Fixtures, skill evals, real agent runs |
-| `third-party/` | Registry, proposals, audits, contribution loop |
-| `docs/` | Quick start, master plan, how to use, research |
-| `provenance/` | Source and license tracking |
+| [core/](core/) | Principles, mode router, schemas |
+| [playbooks/](playbooks/) | New project, audit, feature, bug fix, code cleanup, review, remediation, release |
+| [skills/](skills/) | Agent skills with trigger descriptions |
+| [agents/](agents/) | Agent roles and access rules |
+| [templates/](templates/) | Audit report, ledgers, scorecards, configs, CI workflow |
+| [stack-packs/](stack-packs/) | Stack-specific rules |
+| [adapters/](adapters/) | Agent install targets and drift rules |
+| [gates/](gates/) | Deterministic checks |
+| [tools/](tools/) | Stdlib-only CLI, fixture checker, agent eval, adapter installer |
+| [evals/](evals/) | Fixtures, skill evals, real agent runs |
+| [third-party/](third-party/) | Registry, proposals, audits, contribution loop |
+| [docs/](docs/) | Quick start, how to use, master plan, research |
+| [provenance/](provenance/) | Source and license tracking |
 
-## Quick Start
-
-Validate toolkit:
+## Update
 
 ```bash
+cd ~/tools/engineering-os
+git pull
+
+cd ~/projects/my-app
+python3 ~/tools/engineering-os/tools/install_adapter.py freebuff
+python3 ~/tools/engineering-os/tools/install_adapter.py check
+```
+
+## Validate The Toolkit
+
+For contributors and toolkit changes:
+
+```bash
+cd ~/tools/engineering-os
 python3 tools/os.py validate --root .
 python3 tools/check_toolkit.py --root .
 python3 tools/check_fixtures.py --root .
-```
-
-Run unit tests:
-
-```bash
 python3 -m unittest discover -s tests -v
-```
-
-Run project doctor:
-
-```bash
-python3 tools/os.py doctor --project /path/to/project
-```
-
-Create read-only audit inventory:
-
-```bash
-python3 tools/os.py audit --project /path/to/project --out /path/to/project/.engineering-os/audit
-```
-
-Install adapter into a project, simple way:
-
-```bash
-cd /path/to/your/project
-python3 "/path/to/engineering-os/tools/install_adapter.py" freebuff
-python3 "/path/to/engineering-os/tools/install_adapter.py" check
-```
-
-Run common gates:
-
-```bash
-python3 gates/check_diff_bloat.py --project /path/to/project --mode warn
-python3 gates/check_scope.py --project /path/to/project --allow src tests
-python3 gates/check_secrets.py --project /path/to/project
-python3 gates/check_architecture_boundaries.py --project /path/to/project --require-config
-python3 gates/check_performance_budget.py --project /path/to/project --require-config
-python3 gates/check_duplication.py --project /path/to/project
-python3 gates/check_unused_exports.py --project /path/to/project
-python3 gates/check_debt_ratchet.py --project /path/to/project
-python3 gates/check_migration_safety.py --project /path/to/project
-python3 gates/check_dependency_change.py --project /path/to/project
-python3 gates/check_token_budget.py --project /path/to/project --files AGENTS.md core/mode-router.md --max-tokens 12000
-python3 gates/check_test_weakening.py /path/to/project
-```
-
-Create agent eval run:
-
-```bash
-python3 tools/agent_eval.py prompt --fixture broken-checkout --agent codex --out evals/agent-runs/codex-broken-checkout
-python3 tools/agent_eval.py score --fixture broken-checkout --result evals/agent-runs/codex-broken-checkout/result.md
-python3 tools/agent_eval.py summary --runs evals/agent-runs
-```
-
-Create task evidence pack:
-
-```bash
-python3 tools/os.py new-task --id TASK-001 --title "Fix checkout" --playbook bug-fix --risk red
-python3 tools/os.py check-evidence --pack .evidence/TASK-001
 ```
 
 ## Status
 
 Implemented:
 
-- Mode router with playbook, risk, skills, stack pack, gates, approval, evidence
-- New project, existing audit, remediation, feature, bug fix, code cleanup, review, release playbooks
-- Core skills plus code bloat, architecture boundaries, performance accessibility, test quality, design system, database API evaluator, token cost control
-- Stack packs: Next.js commerce, Python API, mobile, web, backend
-- Gates: diff bloat, scope, secrets, test weakening, architecture boundaries, performance budget, duplication, unused exports, debt ratchet, migration safety, dependency change, token budget
-- Eval fixtures: broken checkout, vulnerable API, messy legacy, docs drift, bloated AI, weak tests, coupled commerce, slow inaccessible commerce, clean control
-- Fixture validator and agent eval prompt, score, summary tools
-- Skill trigger eval matrix for every core skill
-- Adapter installer for Freebuff, Antigravity, Claude Code, Codex, Cursor, Copilot, OpenCode, generic, with simple one-command install and drift check
-- Third-party audits for Anthropic skills, Superpowers, Vercel React best practices, Context7, Cloudflare security audit, Cursor pstack
-- Registry updater for audit decisions
-- Evidence pack CLI, audit inventory CLI, toolkit validator, extended toolkit checker
-- CI workflow template for validate, fixtures, tests, secret gate, token budget, adapter drift sample
-- Unit tests for CLI, old gates, new gates, and new tools
+- Mode router, playbooks, core quality skills, stack packs
+- Gates for diff bloat, scope, secrets, test weakening, architecture, performance, duplication, unused exports, debt, migration, dependency, token budget
+- Eval fixtures, fixture validator, agent eval prompt and scoring, skill trigger matrix
+- Adapter installer for Freebuff, Codex, Claude Code, Cursor, Antigravity, Copilot, OpenCode, generic, with drift check
+- Third-party skill registry with audits and contribution loop
+- CI workflow template
 
 Pending proof:
 
-1. Run real agent evals and record scores in `evals/agent-runs/`.
-2. Pin exact version or commit for any third-party item before `approved-optional`.
+1. Real agent eval scores in [evals/agent-runs/](evals/agent-runs/).
+2. Exact pinned version or commit before any third-party item becomes `approved-optional`.

@@ -1,26 +1,63 @@
-# Quick Start: Add Engineering OS To Your Project
+# Quick Start
 
-Only 3 steps. Do not copy the whole Engineering OS repo into your project.
+Add Engineering OS to your project in about 1 minute.
 
-## Step 1: Go To Your Project
+Engineering OS is a set of skills and rules for AI coding agents. It makes the agent audit existing projects before changing code, control code bloat, respect architecture boundaries, and prove work with evidence instead of claiming done.
+
+New here? Start with the [README](../README.md). Agent details are in [Adapters](../adapters/README.md). Daily prompts are in [How To Use](how-to-use.md).
+
+## Before You Start
+
+You need:
+
+- Git
+- Python 3.9 or newer
+- One AI coding agent, for example Freebuff, Codex, Claude Code, Cursor, or Antigravity
+
+Check:
 
 ```bash
-cd /path/to/your/project
+git --version
+python3 --version
 ```
 
-This must be your app project folder. Not the `engineering-os` folder.
+No pip install is needed. The installer uses only Python standard library.
 
-## Step 2: Run One Install Command
+## Step 1: Clone Engineering OS Once
 
-Replace the agent name with your agent:
+Clone it one time on your machine. This folder is the toolkit. It is not your app.
 
 ```bash
-python3 "/path/to/engineering-os/tools/install_adapter.py" freebuff
+mkdir -p ~/tools
+git clone https://github.com/tn5052/engineering-os.git ~/tools/engineering-os
 ```
 
-Agent names:
+Already cloned it before? Update instead:
 
-| Agent | Command ending |
+```bash
+cd ~/tools/engineering-os
+git pull
+```
+
+## Step 2: Go To Your Project
+
+Go to your own app project folder:
+
+```bash
+cd ~/projects/my-app
+```
+
+Replace `my-app` with your real project folder. This must be your app folder, not the `engineering-os` toolkit folder.
+
+## Step 3: Install For Your Agent
+
+Run one command. Change only the last word to your agent:
+
+```bash
+python3 ~/tools/engineering-os/tools/install_adapter.py freebuff
+```
+
+| Your agent | Last word |
 | --- | --- |
 | Freebuff | `freebuff` |
 | Codex | `codex` |
@@ -31,13 +68,21 @@ Agent names:
 | OpenCode | `opencode` |
 | Any other agent | `generic` |
 
-List all agents:
+See all agents:
 
 ```bash
-python3 "/path/to/engineering-os/tools/install_adapter.py" list
+python3 ~/tools/engineering-os/tools/install_adapter.py list
 ```
 
-## Step 3: Open Agent And Paste First Prompt
+Cloned Engineering OS somewhere else? Replace `~/tools/engineering-os` with your clone path. If the path has spaces, wrap it in quotes.
+
+Windows PowerShell: use `python` instead of `python3`, and clone to `$HOME\tools\engineering-os`:
+
+```powershell
+python "$HOME\tools\engineering-os\tools\install_adapter.py" freebuff
+```
+
+## Step 4: Open Your Agent And Paste First Prompt
 
 Existing project:
 
@@ -56,40 +101,77 @@ First define product, users, business rules, domain model, API, database, auth, 
 Do not build full app before approval.
 ```
 
-## What Gets Created
+More prompts: [How To Use](how-to-use.md).
+
+## What Gets Created In Your Project
 
 Freebuff and Codex example:
 
 | File or folder | Purpose |
 | --- | --- |
-| `AGENTS.md` | Small Engineering OS pointer block. Existing file is kept, block is appended or updated by marker. |
-| `.agents/skills/<name>/SKILL.md` | Copied Engineering OS skills. Freebuff loads them as `/skill:<name>`. |
-| `.engineering-os/adapter-manifest.json` | Hash list for drift check. |
+| `AGENTS.md` | Small Engineering OS pointer block. If the file already exists, your old text stays and the block is added between markers. |
+| `.agents/skills/<name>/SKILL.md` | Copied Engineering OS skills. Freebuff loads them as `/skill:<name>`, for example `/skill:mode-router`. |
+| `.engineering-os/adapter-manifest.json` | Hash list used for drift check. |
 
-Other agents use their own pointer and skill folder. See `adapters/README.md`.
+Other agents use their own pointer file and skill folder. Full table: [Adapters](../adapters/README.md).
 
-## Check Later
+The installer does not copy the whole toolkit into your app. Gates, evals, and third-party files stay in the toolkit clone.
+
+## Check Install Later
 
 From your project folder:
 
 ```bash
-python3 "/path/to/engineering-os/tools/install_adapter.py" check
+python3 ~/tools/engineering-os/tools/install_adapter.py check
 ```
 
-If check fails, a copied skill file was changed or deleted. Review first. Only then reinstall with `--force`:
+If check fails, a copied skill file was changed or deleted. Review the change first. Only then reinstall with `--force`:
 
 ```bash
-python3 "/path/to/engineering-os/tools/install_adapter.py" freebuff --force
+python3 ~/tools/engineering-os/tools/install_adapter.py freebuff --force
 ```
 
-## Update After Engineering OS Changes
+## Update Engineering OS
 
-Run the same install command again from your project folder. It refreshes copied skills and pointer block.
+```bash
+cd ~/tools/engineering-os
+git pull
+
+cd ~/projects/my-app
+python3 ~/tools/engineering-os/tools/install_adapter.py freebuff
+python3 ~/tools/engineering-os/tools/install_adapter.py check
+```
+
+Pull updates the toolkit. Reinstall refreshes copied skills in your project.
+
+## Optional: Short Command
+
+Mac or Linux, add an alias to your shell profile:
+
+```bash
+alias eos="python3 ~/tools/engineering-os/tools/install_adapter.py"
+```
+
+Then install becomes:
+
+```bash
+cd ~/projects/my-app
+eos freebuff
+eos check
+```
+
+## Uninstall From A Project
+
+Manual, 3 deletes:
+
+1. Remove the Engineering OS block from your pointer file, between `<!-- engineering-os:start -->` and `<!-- engineering-os:end -->`.
+2. Delete the copied skill folders listed in `.engineering-os/adapter-manifest.json`. Do not delete the whole `.agents/skills` folder if it also contains your own skills.
+3. Delete `.engineering-os/adapter-manifest.json`.
 
 ## Common Confusion
 
-- `engineering-os` folder is the toolkit. Your app folder is the project.
-- Installer copies only skills plus pointer. It does not copy gates, evals, or third-party files into your app.
+- `~/tools/engineering-os` is the toolkit clone. Your app folder is the project. Install command runs inside the app folder.
+- Do not copy the whole Engineering OS repo into your app.
 - Freebuff project rules come from project `AGENTS.md`. Global `~/.AGENTS.md` is not touched.
 - If `AGENTS.md` already exists, your old text stays. Engineering OS block is added between markers.
-- One project can install more than one agent, but manifest tracks the last install. Run check after each install if you switch agents often.
+- One project can install more than one agent, but the manifest tracks the last install. Run `check` after each install if you switch agents often.
