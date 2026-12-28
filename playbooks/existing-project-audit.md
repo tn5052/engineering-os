@@ -2,7 +2,7 @@
 
 ## Trigger
 
-User has an existing project and asks for audit, review, health check, security check, quality check, code bloat check, performance check, accessibility check, or fixing plan.
+User has an existing project and asks for audit, review, health check, security check, quality check, code bloat check, performance check, accessibility check, design check, database check, API check, or fixing plan.
 
 ## Default Mode
 
@@ -10,6 +10,9 @@ Read-only audit. Do not change app code.
 For code bloat lane, use `skills/code-bloat-control/SKILL.md` in Audit mode.
 For architecture lane, use `skills/architecture-boundaries/SKILL.md` in Audit mode.
 For performance and accessibility lane, use `skills/performance-accessibility-gate/SKILL.md` in Audit mode.
+For design lane, use `skills/design-system-gate/SKILL.md` in Audit mode.
+For database and API lane, use `skills/database-api-evaluator/SKILL.md` in Audit mode.
+For large repo, use `skills/token-cost-control/SKILL.md` before reading context.
 
 ## Steps
 
@@ -20,10 +23,12 @@ For performance and accessibility lane, use `skills/performance-accessibility-ga
 - Protect dirty files
 - Confirm audit scope
 - Confirm no production write access
+- Set token budget and context plan
 
 ### B1 Inventory
 
 - Stack and versions
+- Stack pack selected
 - Apps, services, workers, jobs
 - Folder and module structure
 - Real commands
@@ -45,10 +50,12 @@ Measure current state before fixes:
 - Type errors
 - Lint errors
 - Dependency risks
-- Secret risks
+- Secret scan result
 - Performance signals per critical route: LCP, CLS, TBT or INP proxy
 - Bundle, image, and third-party weight per critical route
 - Axe violations by impact and keyboard blocker check
+- Design system score: tokens, components, states, responsive, focus, content
+- Database and API score: ownership, auth access, constraints, indexes, pagination, idempotency, errors, observability
 - Field data if available, reported separately from lab
 - Source files, lines, and tokens if measured
 - Duplicated lines percent
@@ -59,6 +66,7 @@ Measure current state before fixes:
 - Stale flags, config residue, legacy paths
 - Architecture boundary violations by rule
 - Circular dependency count
+- Debt counts by severity
 
 Lines and tokens are size signals, not quality scores. Classify waste by bloat type.
 
@@ -82,8 +90,9 @@ Lines and tokens are size signals, not quality scores. Classify waste by bloat t
 - Product logic
 - Security
 - Database
-- Backend
+- Backend and API
 - Frontend
+- Design system
 - Code quality
 - Architecture boundaries: deep imports, cycles, layer direction, shared dumping ground, client importing server-only code
 - Performance and accessibility: Core Web Vitals, bundle and image weight, third-party scripts, axe violations, keyboard flow
@@ -110,6 +119,8 @@ Report must state:
 For bloat lane, state entry point confidence, runtime evidence, and public contract confidence.
 For architecture lane, state intended architecture confidence, tool used, baseline location, and cycle check status.
 For performance lane, state routes measured, device and network profile, lab or field source, and states tested for accessibility.
+For design lane, state screens, breakpoints, states, and component inventory checked.
+For database and API lane, state schema, endpoints, auth paths, migrations, and data volume checked.
 
 ### B6 Findings
 
@@ -130,6 +141,7 @@ Every finding needs:
 - Status
 
 Bloat candidates also go in `templates/code-bloat-ledger.md` with type, value, risk, proof needed, and decision.
+Database and API findings also update `templates/database-api-scorecard.md` when that lane is in scope.
 Tool output alone is not proof. Low confidence means probe or keep, not delete.
 
 ### B7 Remediation Waves
@@ -153,5 +165,7 @@ Cleanup batches follow `playbooks/code-cleanup.md` after user approves scope.
 - Bloat candidate ledger exists when bloat lane was in scope
 - Architecture baseline exists when architecture lane was in scope
 - Performance and accessibility baseline exists when that lane was in scope
+- Design scorecard exists when design lane was in scope
+- Database and API scorecard exists when data or API lane was in scope
 - Remediation waves exist
 - App code was not changed in audit mode

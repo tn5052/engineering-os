@@ -37,6 +37,29 @@ Discover
 
 No stage can be skipped for a skill that runs code or changes security, auth, payment, database, or deployment behavior.
 
+## Current Audit Decisions
+
+Audit files exist for these items. Registry update command applies status, license, source, risk, audit file, eval cases, and conflicts.
+
+```bash
+python3 tools/update_registry.py --root .
+python3 tools/check_toolkit.py --root .
+```
+
+| Item | Status after update | Meaning |
+| --- | --- | --- |
+| `anthropic-webapp-testing` | `eval` | Audit done. Real eval and exact pin pending before optional use |
+| `anthropic-frontend-design` | `adapted` | Pattern adapted into design-system-gate. External skill not needed |
+| `anthropic-skill-creator` | `eval` | Audit done. Trigger eval and exact pin pending |
+| `anthropic-mcp-builder` | `eval` | Audit done. MCP safety eval and exact pin pending |
+| `superpowers` | `adapted` | Planning pattern adapted into core router and think-before-code |
+| `vercel-react-best-practices` | `eval` | Audit done. Measured performance eval and exact pin pending |
+| `context7` | `eval` | Audit done. Version and private code eval pending |
+| `cloudflare-security-audit` | `adapted` | Evidence pattern adapted into security-audit |
+| `pstack` | `adapted` | Investigation pattern adapted into core workflow |
+
+No item is `approved-optional` until real eval passes and exact `pinned_ref` is recorded.
+
 ## Decisions
 
 | Decision | Meaning |
@@ -54,7 +77,7 @@ No stage can be skipped for a skill that runs code or changes security, auth, pa
 | `proposed` | Suggested, not checked |
 | `pending-audit` | Accepted for audit queue |
 | `auditing` | Audit in progress |
-| `eval` | Audit passed, eval in progress |
+| `eval` | Audit passed, eval or pin still pending. Not approved for normal load |
 | `approved-optional` | Approved for optional pinned use |
 | `adapted` | Pattern taken into core, external skill not needed |
 | `rejected` | Checked and rejected with reason |
@@ -88,6 +111,8 @@ See [CONTRIBUTING.md](CONTRIBUTING.md) for step-by-step contribution rules.
 | `../templates/third-party-skill-proposal.md` | Proposal template |
 | `../templates/third-party-skill-audit.md` | Audit template |
 | `../core/schemas/third-party-registry.schema.json` | Registry schema |
+| `../tools/update_registry.py` | Applies completed audit decisions to registry |
+| `../tools/check_toolkit.py` | Checks audit files and registry status |
 
 ## Registry Fields
 
@@ -124,9 +149,17 @@ A skill must prove it helps. Minimum eval:
 1. One normal task where it should help.
 2. One edge case where weak agents fail.
 3. One conflict case where core rule must win.
-4. Baseline comparison: core only vs core plus skill.
+4. One clean control where it should stay quiet.
+5. Baseline comparison: core only vs core plus skill.
 
 Pass means better result, not only longer output.
+
+Use fixture eval flow when relevant:
+
+```bash
+python3 tools/agent_eval.py prompt --fixture broken-checkout --agent codex --out evals/agent-runs/codex-broken-checkout
+python3 tools/agent_eval.py score --fixture broken-checkout --result evals/agent-runs/codex-broken-checkout/result.md
+```
 
 ## How Agents Use Approved Skills
 
@@ -136,6 +169,8 @@ Pass means better result, not only longer output.
 - Core rules win on conflict.
 - If skill fails, record feedback and stop using it for that task.
 - Never auto-update during a task.
+- If status is `eval`, do not load in normal task. Use only for controlled eval run.
+- If status is `adapted`, load core skill instead of external pack.
 
 ## Update Loop
 

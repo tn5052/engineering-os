@@ -6,6 +6,9 @@ User wants audit findings fixed in an existing project.
 
 For bloat findings, also use `playbooks/code-cleanup.md` and `skills/code-bloat-control/SKILL.md`.
 For architecture findings, also use `skills/architecture-boundaries/SKILL.md` in Change mode.
+For performance or accessibility findings, also use `skills/performance-accessibility-gate/SKILL.md` in Change mode.
+For design findings, also use `skills/design-system-gate/SKILL.md` in Change mode.
+For database or API findings, also use `skills/database-api-evaluator/SKILL.md` in Change mode.
 
 ## Rules
 
@@ -17,7 +20,7 @@ For architecture findings, also use `skills/architecture-boundaries/SKILL.md` in
 - New boundary violations block merge. Old violations stay in baseline until their wave.
 - Boundary change on purpose needs decision record.
 - Re-audit after fix.
-- Update debt ledger and bloat ledger.
+- Update debt ledger, bloat ledger, design scorecard, and database API scorecard when those lanes change.
 - Red-risk fixes need approval.
 
 ## Fix Loop
@@ -31,6 +34,7 @@ Finding select
 -> Simplify pass
 -> Targeted verification
 -> Related flow verification
+-> Matching gates
 -> Independent review
 -> Re-audit
 -> Debt ledger update
@@ -56,12 +60,15 @@ Rewrite is a separate decision, not a wave shortcut.
 Old debt may remain in baseline. New debt blocks merge. Every fix should lower baseline or explain why it cannot.
 New unused files or exports, new duplication, new speculative abstraction, and new flags without owner or expiry block merge.
 New architecture boundary violations and new cycles block merge. Boundary baseline must not increase.
+New critical or major debt items block merge unless approved exception exists.
+Performance, accessibility, design, database, and API scores must not regress silently.
 
 ## Done Proof
 
 - Finding status is verified
 - Required test passes
 - Related flows pass
+- Matching gates pass or skipped gate declared
 - Re-audit confirms fix
 - Baseline improved or exception approved
 - Evidence pack validates

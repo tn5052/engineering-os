@@ -1,0 +1,50 @@
+# Copy this file to .github/workflows/engineering-os.yml in the Engineering OS repo.
+name: Engineering OS
+
+"on":
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: engineering-os-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Validate toolkit
+        run: python3 tools/os.py validate --root .
+
+      - name: Validate extended toolkit
+        run: python3 tools/check_toolkit.py --root .
+
+      - name: Validate fixtures
+        run: python3 tools/check_fixtures.py --root .
+
+      - name: Run unit tests
+        run: python3 -m unittest discover -s tests -v
+
+      - name: Secret gate
+        run: python3 gates/check_secrets.py --project .
+
+      - name: Token budget sample
+        run: python3 gates/check_token_budget.py --project . --files AGENTS.md core/mode-router.md --max-tokens 12000
+
+      - name: Adapter drift sample
+        run: |
+          mkdir -p /tmp/eos-sample
+          python3 tools/install_adapter.py --toolkit . --project /tmp/eos-sample --agent codex
+          python3 tools/install_adapter.py --project /tmp/eos-sample --check

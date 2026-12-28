@@ -25,6 +25,16 @@ Architecture boundaries also applies inside feature, bug fix, review, remediatio
 
 Performance accessibility gate also applies inside feature, review, remediation, existing audit, new project, and release work when UI, images, fonts, scripts, or critical flows change, or user reports slow or inaccessible product.
 
+Design system gate also applies when UI is created, redesigned, or reviewed, when components or tokens change, or when UI feels generic, inconsistent, or hard to use on mobile.
+
+Database API evaluator also applies when schema, migration, endpoint, auth, object access, pagination, webhook, job, payment, order, or public contract changes.
+
+Token cost control also applies for large repo audit, long context, many skills, third-party pack, repeated logs, or expensive model routing. Small green task stays small.
+
+Stack pack loading: load one primary pack from `stack-packs/` after project doctor detects stack. Add backend or web pack only when task crosses that boundary.
+
+Third-party skill loading: load only when registry status is `approved-optional`, exact `pinned_ref` exists, and task matches `load_when`. Status `eval` means audit done but real eval or pin is still pending. Status `adapted` means use core pattern, not external pack.
+
 ## Step 2: Risk Class
 
 | Risk | Signals | Process |
@@ -46,29 +56,53 @@ Load only needed skills.
 | Quality gate and ratchet | `skills/code-quality-gate/SKILL.md` |
 | Architecture boundaries, coupling, cycles, public entry points | `skills/architecture-boundaries/SKILL.md` |
 | Performance budgets, Core Web Vitals, accessibility, keyboard flow | `skills/performance-accessibility-gate/SKILL.md` |
+| Design system, tokens, components, states, responsive UI quality | `skills/design-system-gate/SKILL.md` |
+| Database schema, API contract, auth access, idempotency, migration | `skills/database-api-evaluator/SKILL.md` |
 | Test strength, assertion quality, mutation, flaky tests | `skills/test-quality-gate/SKILL.md` |
 | Debug failure | `skills/debugging-root-cause/SKILL.md` |
 | Legacy behavior lock | `skills/characterization-testing/SKILL.md` |
 | Business logic abuse | `skills/logic-test-pack/SKILL.md` |
 | Security review | `skills/security-audit/SKILL.md` |
 | Package change | `skills/dependency-guard/SKILL.md` |
+| Context budget, model routing, large repo reading | `skills/token-cost-control/SKILL.md` |
 | Verification recipe | `skills/create-verify-skill/SKILL.md` |
 
 Default skill loading:
 
 - Feature or bug fix: think-before-code plus code-bloat-control Write mode.
 - Cross-feature import, shared module, code move, or client and server change: add architecture-boundaries Change mode.
-- UI, image, font, script, or critical flow change: add performance-accessibility-gate Change mode.
+- UI, image, font, script, or critical flow change: add performance-accessibility-gate Change mode and design-system-gate Change mode.
+- Schema, migration, endpoint, auth access, webhook, job, or public contract change: add database-api-evaluator.
 - Logic change or test writing: add test-quality-gate.
-- Commerce, billing, booking, or wallet logic: add logic-test-pack.
-- New project: architecture-boundaries Setup mode and performance-accessibility-gate Setup mode before structure and design harden.
-- Existing audit: existing-project-audit plus code-bloat-control Audit mode for bloat lane, architecture-boundaries Audit mode for coupling lane, and performance-accessibility-gate Audit mode for speed and accessibility lane.
+- Commerce, billing, booking, or wallet logic: add logic-test-pack and database-api-evaluator when order, payment, stock, or permission state changes.
+- New project: architecture-boundaries Setup mode, performance-accessibility-gate Setup mode, design-system-gate Setup mode, and database-api-evaluator Design mode before structure, design, schema, and API harden.
+- Existing audit: existing-project-audit plus code-bloat-control Audit mode for bloat lane, architecture-boundaries Audit mode for coupling lane, performance-accessibility-gate Audit mode for speed and accessibility lane, design-system-gate Audit mode for UI lane, and database-api-evaluator Audit mode for data and API lane.
 - Cleanup: code-bloat-control Cleanup mode plus characterization-testing when behavior is risky.
-- Review: code-bloat-control simplify and scope checks, architecture-boundaries boundary checks, performance-accessibility-gate budget and keyboard checks for UI diffs, plus test-quality-gate assertion and weakening checks.
-- Release: performance-accessibility-gate Release mode on critical routes.
+- Review: code-bloat-control simplify and scope checks, architecture-boundaries boundary checks, performance-accessibility-gate budget and keyboard checks for UI diffs, design-system-gate component and state checks for UI diffs, database-api-evaluator auth and contract checks for backend diffs, plus test-quality-gate assertion and weakening checks.
+- Release: performance-accessibility-gate Release mode on critical routes, design-system-gate Release mode for critical UI, database-api-evaluator Release mode when migration or public API ships.
 - Dependency add or remove: dependency-guard plus code-bloat-control dependency check.
+- Large audit, many files, or third-party pack: add token-cost-control before reading context.
 
-## Step 4: Stop Conditions
+## Step 4: Gates
+
+Run gates that match the diff. Skipped gate needs reason in evidence.
+
+| Gate | Use when |
+| --- | --- |
+| `gates/check_diff_bloat.py` | Any code diff |
+| `gates/check_scope.py` | Approved scope prefixes exist |
+| `gates/check_secrets.py` | Any repo scan, release, or security audit |
+| `gates/check_test_weakening.py` | Tests changed or logic changed |
+| `gates/check_architecture_boundaries.py` | Imports, shared code, or client and server boundary changed |
+| `gates/check_performance_budget.py` | UI, image, font, script, or critical route changed |
+| `gates/check_duplication.py` | Cleanup, feature, or bloat audit |
+| `gates/check_unused_exports.py` | Cleanup, public export change, or bloat audit |
+| `gates/check_debt_ratchet.py` | Debt ledger exists or remediation wave closes |
+| `gates/check_migration_safety.py` | Migration or SQL changed |
+| `gates/check_dependency_change.py` | Manifest or lockfile changed |
+| `gates/check_token_budget.py` | Context pack, large audit, or skill pack load |
+
+## Step 5: Stop Conditions
 
 Stop and ask for approval when:
 
@@ -85,6 +119,11 @@ Stop and ask for approval when:
 - Boundary baseline must increase or silent exception is needed
 - Performance budget must be loosened or third-party script has no owner
 - Keyboard blocker exists in critical flow at release
+- Mobile layout hides or overlaps primary action in critical flow
+- Client controls price, role, owner, stock, coupon, or order status
+- Migration, dependency, scope, secret, debt, duplication, or unused export gate fails without approved exception
+- Third-party skill is not pinned, not evaluated, or conflicts with core rule
+- Token budget is exceeded and cheaper context plan is not approved
 - Evidence cannot be produced
 
 ## Output of Routing
@@ -96,6 +135,8 @@ Project type:
 Playbook:
 Risk:
 Skills:
+Stack pack:
+Gates:
 Agents:
 Approval needed:
 Evidence required:

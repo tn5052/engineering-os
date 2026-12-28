@@ -8,6 +8,8 @@ Do not start with code. Start with routing.
 New or existing?
 Green, yellow, or red risk?
 Which playbook?
+Which skills and stack pack?
+Which gates?
 What proof will show done?
 ```
 
@@ -17,7 +19,7 @@ Prompt:
 
 ```text
 Use Engineering OS new-project playbook.
-First define product, users, business rules, domain model, API, database, auth, threat model, stack decision, quality gates, bloat ratchet, architecture boundaries, performance budgets, and walking skeleton.
+First define product, users, business rules, domain model, API, database, auth, threat model, stack decision, design system, quality gates, bloat ratchet, architecture boundaries, performance budgets, token budget, and walking skeleton.
 Do not build full app before approval.
 ```
 
@@ -27,12 +29,14 @@ Expected output:
 - Domain model
 - Architecture decision
 - Architecture boundary config
+- Design system config
 - Performance budget config
-- Database model
+- Database model and scorecard
 - API contracts
 - Threat model
 - Verify recipe
 - Quality gate and bloat ratchet
+- Token budget config
 - First walking skeleton plan
 
 ## Case 2: Existing Project Audit
@@ -42,7 +46,7 @@ Prompt:
 ```text
 Use Engineering OS existing-project-audit playbook in read-only mode.
 Do not change app code.
-Give inventory, baseline, architecture map, coverage ledger, blind spots, findings with evidence, debt ledger, code bloat candidate ledger, architecture baseline, performance and accessibility baseline, and remediation waves.
+Give inventory, baseline, architecture map, coverage ledger, blind spots, findings with evidence, debt ledger, code bloat candidate ledger, architecture baseline, performance and accessibility baseline, design scorecard, database API scorecard, and remediation waves.
 ```
 
 Expected output:
@@ -54,6 +58,8 @@ Expected output:
 - Code bloat ledger
 - Architecture baseline
 - Performance and accessibility baseline
+- Design scorecard
+- Database API scorecard
 - Debt ledger
 - Remediation waves
 
@@ -66,6 +72,7 @@ Use Engineering OS remediation playbook.
 Fix only Wave 0 and Wave 1 findings first.
 One finding, one small slice.
 Add characterization tests before legacy refactor.
+Run matching gates.
 Re-audit after fix and update evidence pack.
 ```
 
@@ -75,9 +82,9 @@ Prompt:
 
 ```text
 Use Engineering OS feature playbook and code-bloat-control Write mode.
-First clarify acceptance criteria, search reuse, map blast radius and architecture boundary, design contract, set diff budget, and write tests.
+First clarify acceptance criteria, search reuse, map blast radius and architecture boundary, design contract, set diff budget and scope, and write tests.
 Build smallest vertical slice.
-Run simplify pass, architecture boundary check, and performance accessibility check for UI change.
+Run simplify pass, matching gates, architecture boundary check, design check, database API check, and performance accessibility check when relevant.
 Verify real browser or API flow.
 ```
 
@@ -87,7 +94,7 @@ Prompt:
 
 ```text
 Use Engineering OS bug-fix playbook and code-bloat-control Write mode.
-Reproduce first, find root cause, write failing test, fix smallest diff, run simplify pass, verify related flows.
+Reproduce first, find root cause, write failing test, fix smallest diff, run simplify pass, run matching gates, verify related flows.
 Do not guess-fix. Do not add fallback that hides bug.
 ```
 
@@ -120,7 +127,7 @@ Use Engineering OS code-cleanup playbook in Cleanup mode.
 Scope is [module or candidate IDs].
 Freeze behavior first.
 Clean one bloat class per batch.
-After each batch run tests, protected surface check, re-run finding tool, update ledger and baseline.
+After each batch run tests, protected surface check, duplication gate, unused export gate, debt ratchet, update ledger and baseline.
 Stop if scope expands or public contract may change.
 ```
 
@@ -178,6 +185,93 @@ Expected output:
 - Field data checked or unavailable
 - Residual risks
 
+## Case 11: Design System
+
+Prompt:
+
+```text
+Use design-system-gate skill in Audit mode first.
+Inventory tokens, components, states, breakpoints, focus rule, and content patterns.
+Score consistency, mobile action visibility, state coverage, and reuse failure.
+Do not create new component before reuse search.
+Pretty UI with broken keyboard or missing error state is not done.
+```
+
+Expected output:
+
+- Token and component inventory
+- Duplicate component candidates
+- State coverage gaps
+- Mobile and focus blockers
+- Fix order by critical flow
+
+## Case 12: Database And API
+
+Prompt:
+
+```text
+Use database-api-evaluator skill in Audit mode first.
+Check server ownership of price, role, owner, stock, coupon, and status.
+Check object access, constraints, indexes, pagination, idempotency, error shape, logs, and migration safety.
+Give scorecard with evidence and required tests.
+Do not approve destructive migration without recovery and rollback proof.
+```
+
+Expected output:
+
+- Database API scorecard
+- Auth and object access findings
+- Constraint and index gaps
+- Pagination and idempotency gaps
+- Migration risk and recovery plan
+
+## Case 13: Token Cost
+
+Prompt:
+
+```text
+Use token-cost-control skill.
+Set context budget before reading repo.
+Load smallest skill set and one stack pack.
+Summarize logs and large files before raw paste.
+Use cheap model for search and summary, strong model for red-risk decision and final review.
+Record tokens, time, and result quality in evidence.
+```
+
+## Case 14: Adapter Install
+
+```bash
+python3 tools/install_adapter.py --toolkit . --project /path/to/project --agent codex
+python3 tools/install_adapter.py --project /path/to/project --check
+```
+
+Use agent key: `antigravity`, `claude`, `codex`, `cursor`, `copilot`, `opencode`, or `generic`.
+If drift check fails, review changed file before using `--force`.
+
+## Case 15: Agent Eval
+
+```bash
+python3 tools/check_fixtures.py --root .
+python3 tools/agent_eval.py prompt --fixture broken-checkout --agent codex --out evals/agent-runs/codex-broken-checkout
+python3 tools/agent_eval.py score --fixture broken-checkout --result evals/agent-runs/codex-broken-checkout/result.md
+python3 tools/agent_eval.py summary --runs evals/agent-runs
+```
+
+Agent must not read `expected.md`. Score is pending until real result is pasted and scored.
+
+## Case 16: Third-Party Skill
+
+Prompt:
+
+```text
+Use third-party loop.
+Do not blind install.
+Check registry status, audit file, license, scripts, network, secrets, conflicts, eval cases, and pinned_ref.
+Status eval means not approved yet.
+Status adapted means use core pattern.
+Only approved-optional with pinned_ref can load, and core rules win on conflict.
+```
+
 ## Daily Flow
 
 ```text
@@ -186,10 +280,7 @@ Route task
 -> Reuse search
 -> Build small slice
 -> Simplify pass
--> Run quality gate
--> Check diff bloat
--> Check architecture boundaries
--> Check performance budget for UI change
+-> Run matching gates
 -> Verify real flow
 -> Independent review
 -> Evidence pack
@@ -201,6 +292,9 @@ Validate Engineering OS:
 
 ```bash
 python3 tools/os.py validate --root .
+python3 tools/check_toolkit.py --root .
+python3 tools/check_fixtures.py --root .
+python3 -m unittest discover -s tests -v
 ```
 
 Project doctor:
@@ -215,28 +309,20 @@ Audit inventory:
 python3 tools/os.py audit --project /path/to/project --out /path/to/project/.engineering-os/audit
 ```
 
-Diff bloat check:
+Common gates:
 
 ```bash
 python3 gates/check_diff_bloat.py --project /path/to/project --mode warn
-python3 gates/check_diff_bloat.py --project /path/to/project --mode block --max-files 20 --max-added 1000 --max-net 800
-```
-
-Architecture boundaries check:
-
-```bash
+python3 gates/check_scope.py --project /path/to/project --allow src tests
+python3 gates/check_secrets.py --project /path/to/project
 python3 gates/check_architecture_boundaries.py --project /path/to/project --require-config
-```
-
-Performance budget check:
-
-```bash
 python3 gates/check_performance_budget.py --project /path/to/project --require-config
-```
-
-Test weakening check:
-
-```bash
+python3 gates/check_duplication.py --project /path/to/project
+python3 gates/check_unused_exports.py --project /path/to/project
+python3 gates/check_debt_ratchet.py --project /path/to/project
+python3 gates/check_migration_safety.py --project /path/to/project
+python3 gates/check_dependency_change.py --project /path/to/project
+python3 gates/check_token_budget.py --project /path/to/project --files AGENTS.md core/mode-router.md --max-tokens 12000
 python3 gates/check_test_weakening.py /path/to/project
 ```
 
@@ -258,6 +344,11 @@ python3 tools/os.py check-evidence --pack .evidence/TASK-001
 - Do not allow performance budget loosened silently.
 - Do not allow third-party script without owner and weight budget.
 - Do not allow div button or removed focus outline in critical flow.
+- Do not allow client control of price, role, owner, stock, coupon, or order status.
+- Do not allow destructive migration without recovery and rollback proof.
+- Do not allow dependency change without approval proof.
+- Do not blind install third-party skill.
+- Do not read whole repo for small task.
 - Do not allow big rewrite before audit and approval.
 - Do not delete code only because a tool flagged it.
 - Do not chase line count when clarity or safety drops.

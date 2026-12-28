@@ -6,7 +6,7 @@ Main CLI:
 python3 tools/os.py --help
 ```
 
-Commands:
+Core commands:
 
 ```bash
 python3 tools/os.py doctor --project /path/to/project
@@ -17,4 +17,33 @@ python3 tools/os.py init-schemas --root .
 python3 tools/os.py validate --root .
 ```
 
-The CLI uses Python standard library only.
+Extended validation:
+
+```bash
+python3 tools/check_toolkit.py --root .
+python3 tools/check_fixtures.py --root .
+```
+
+Agent eval:
+
+```bash
+python3 tools/agent_eval.py prompt --fixture broken-checkout --agent codex --out evals/agent-runs/codex-broken-checkout
+python3 tools/agent_eval.py score --fixture broken-checkout --result evals/agent-runs/codex-broken-checkout/result.md
+python3 tools/agent_eval.py summary --runs evals/agent-runs
+```
+
+Adapter install and drift check:
+
+```bash
+python3 tools/install_adapter.py --toolkit . --project /path/to/project --agent codex
+python3 tools/install_adapter.py --project /path/to/project --check
+```
+
+Third-party registry update after audit decisions:
+
+```bash
+python3 tools/update_registry.py --root .
+python3 tools/check_toolkit.py --root .
+```
+
+All tools use Python standard library only.

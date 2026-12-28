@@ -1,0 +1,1 @@
+{"name": "docs-drift-fixture", "private": true, "scripts": {"check": "node --check index.js", "start": "node index.js"}}

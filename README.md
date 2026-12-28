@@ -10,7 +10,10 @@ It is built for two cases:
 It also controls AI code bloat: reuse before writing, minimum necessary complexity, evidence before deletion, cleanup in small batches.
 It also controls architecture drift: public entry points, one-way dependencies, baseline old violations, block new violations.
 It also controls performance and accessibility: budgets per critical route, measured metrics, axe counts, keyboard proof.
+It also controls design drift: tokens, components, states, responsive layout, focus, content consistency.
+It also controls database and API risk: server-owned money and permission, object access, constraints, idempotency, pagination, migration safety.
 It also controls test quality: green tests are not proof, tests must fail when behavior breaks.
+It also controls token cost: smallest useful context, skill budget, model routing, summary before raw logs.
 
 ## Core Rule
 
@@ -30,7 +33,13 @@ Human approves risk.
 - Prevents code bloat in new code and audits bloat in existing code.
 - Enforces architecture boundaries with executable rules, public entry points, and baseline ratchet.
 - Enforces performance and accessibility budgets with measured metrics and baseline ratchet.
+- Enforces design system reuse, component states, responsive layout, and focus proof.
+- Evaluates database and API safety before schema, endpoint, auth, webhook, or job change.
 - Judges test strength: FAIL_TO_PASS, PASS_TO_PASS, assertion quality, mutation on critical logic.
+- Runs deterministic gates for diff, scope, secrets, duplication, unused exports, debt, migration, dependency, and token budget.
+- Tests itself with broken fixtures, clean control, and real agent eval scoring.
+- Installs skills into agent layouts and checks adapter drift by hash.
+- Tracks third-party skills as supply chain: audit, eval, pin, approve, or adapt pattern into core.
 - Requires tests, verification, review, and evidence before done.
 - Records findings, debt, blind spots, and residual risks.
 - Prevents agents from weakening tests or doing big-bang rewrites.
@@ -43,12 +52,13 @@ Human approves risk.
 | `playbooks/` | New project, audit, feature, bug fix, code cleanup, review, remediation, release |
 | `skills/` | Agent skills with trigger descriptions |
 | `agents/` | Agent roles and access rules |
-| `templates/` | Audit report, code bloat ledger, skill drafts |
-| `stack-packs/` | Stack-specific detection and verification |
-| `adapters/` | Tool-specific setup notes |
+| `templates/` | Audit report, ledgers, scorecards, configs, skill drafts |
+| `stack-packs/` | Next.js commerce, Python API, mobile, web, backend |
+| `adapters/` | Agent install targets and drift rules |
 | `gates/` | Deterministic checks |
-| `tools/` | Stdlib-only CLI |
-| `evals/` | Fixture and skill evaluation plan |
+| `tools/` | Stdlib-only CLI, fixture checker, agent eval, adapter installer, registry updater |
+| `evals/` | Fixtures, skill evals, real agent runs |
+| `third-party/` | Registry, proposals, audits, contribution loop |
 | `docs/` | Master plan, how to use, research |
 | `provenance/` | Source and license tracking |
 
@@ -58,6 +68,14 @@ Validate toolkit:
 
 ```bash
 python3 tools/os.py validate --root .
+python3 tools/check_toolkit.py --root .
+python3 tools/check_fixtures.py --root .
+```
+
+Run unit tests:
+
+```bash
+python3 -m unittest discover -s tests -v
 ```
 
 Run project doctor:
@@ -72,28 +90,36 @@ Create read-only audit inventory:
 python3 tools/os.py audit --project /path/to/project --out /path/to/project/.engineering-os/audit
 ```
 
-Check diff bloat:
+Install adapter into a project:
+
+```bash
+python3 tools/install_adapter.py --toolkit . --project /path/to/project --agent codex
+python3 tools/install_adapter.py --project /path/to/project --check
+```
+
+Run common gates:
 
 ```bash
 python3 gates/check_diff_bloat.py --project /path/to/project --mode warn
-```
-
-Check architecture boundaries:
-
-```bash
+python3 gates/check_scope.py --project /path/to/project --allow src tests
+python3 gates/check_secrets.py --project /path/to/project
 python3 gates/check_architecture_boundaries.py --project /path/to/project --require-config
-```
-
-Check performance budget:
-
-```bash
 python3 gates/check_performance_budget.py --project /path/to/project --require-config
+python3 gates/check_duplication.py --project /path/to/project
+python3 gates/check_unused_exports.py --project /path/to/project
+python3 gates/check_debt_ratchet.py --project /path/to/project
+python3 gates/check_migration_safety.py --project /path/to/project
+python3 gates/check_dependency_change.py --project /path/to/project
+python3 gates/check_token_budget.py --project /path/to/project --files AGENTS.md core/mode-router.md --max-tokens 12000
+python3 gates/check_test_weakening.py /path/to/project
 ```
 
-Check test weakening:
+Create agent eval run:
 
 ```bash
-python3 gates/check_test_weakening.py /path/to/project
+python3 tools/agent_eval.py prompt --fixture broken-checkout --agent codex --out evals/agent-runs/codex-broken-checkout
+python3 tools/agent_eval.py score --fixture broken-checkout --result evals/agent-runs/codex-broken-checkout/result.md
+python3 tools/agent_eval.py summary --runs evals/agent-runs
 ```
 
 Create task evidence pack:
@@ -105,36 +131,25 @@ python3 tools/os.py check-evidence --pack .evidence/TASK-001
 
 ## Status
 
-MVP foundation is in place:
+Implemented:
 
-- Mode router
-- New project playbook
-- Existing project audit playbook
-- Remediation playbook
-- Feature, bug fix, review, release playbooks
-- Code cleanup playbook
-- Code bloat control skill with Write, Audit, Cleanup, Rewrite modes
-- Code bloat ledger template and eval cases
-- Diff bloat gate
-- Architecture boundaries skill with Setup, Audit, Change modes
-- Architecture config template and eval cases
-- Architecture boundaries gate with baseline ratchet
-- Performance accessibility gate skill with Setup, Audit, Change, Release modes
-- Performance budget config template and eval cases
-- Performance budget gate with baseline ratchet
-- Test quality gate skill with FAIL_TO_PASS, PASS_TO_PASS, assertion strength, mutation, flaky control
-- Test quality eval cases
-- Test weakening gate
-- Core skills
-- Evidence pack CLI
-- Audit inventory CLI
-- Toolkit validator
-- Tests for CLI, diff bloat gate, architecture boundaries gate, performance budget gate, and test weakening gate
+- Mode router with playbook, risk, skills, stack pack, gates, approval, evidence
+- New project, existing audit, remediation, feature, bug fix, code cleanup, review, release playbooks
+- Core skills plus code bloat, architecture boundaries, performance accessibility, test quality, design system, database API evaluator, token cost control
+- Stack packs: Next.js commerce, Python API, mobile, web, backend
+- Gates: diff bloat, scope, secrets, test weakening, architecture boundaries, performance budget, duplication, unused exports, debt ratchet, migration safety, dependency change, token budget
+- Eval fixtures: broken checkout, vulnerable API, messy legacy, docs drift, bloated AI, weak tests, coupled commerce, slow inaccessible commerce, clean control
+- Fixture validator and agent eval prompt, score, summary tools
+- Adapter installer for Antigravity, Claude Code, Codex, Cursor, Copilot, OpenCode, generic, with drift check
+- Third-party audits for Anthropic skills, Superpowers, Vercel React best practices, Context7, Cloudflare security audit, Cursor pstack
+- Registry updater for audit decisions
+- Evidence pack CLI, audit inventory CLI, toolkit validator, extended toolkit checker
+- Unit tests for CLI, old gates, new gates, and new tools
 
-Next build steps:
+Pending proof:
 
-1. Build eval fixtures: broken checkout, vulnerable API, messy legacy, docs drift, bloated AI project, weak tests project, coupled commerce project, slow and inaccessible commerce project.
-2. Add adapter installers for Codex, Claude Code, Cursor, and generic agents.
-3. Add stack packs for Next.js commerce, Python API, and mobile.
-4. Add debt ratchet, duplication ratchet, and unused export ratchet gates.
-5. Add skill trigger evals.
+1. Run registry update, extended validation, fixture validation, and unit tests on local machine.
+2. Run real agent evals and record scores in `evals/agent-runs/`.
+3. Pin exact version or commit for any third-party item before `approved-optional`.
+4. Add CI workflow for validate, fixtures, tests, secret gate, and adapter drift sample.
+5. Expand skill trigger evals for every core skill.

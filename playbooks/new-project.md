@@ -20,25 +20,30 @@ User has an idea, empty repo, or wants a new website, app, API, or tool.
 1. Discover product and users.
 2. Define domain model and business rules.
 3. Design user flows.
-4. Design API contracts.
-5. Design database model.
+4. Design API contracts with database-api-evaluator Design mode.
+5. Design database model, ownership, indexes, and migration rule.
 6. Design auth and permission model.
 7. Threat model sensitive flows.
-8. Choose stack with decision record.
+8. Choose stack with decision record and load one stack pack.
 9. Bootstrap repo, commands, CI, templates, quality gates, and verify recipe.
 10. Set bloat ratchet on day one: reuse rule, abstraction admission, diff budget, duplication and unused checks.
 11. Set architecture boundaries on day one: style decision, public entry points, cycle rule, feature internal rule, client and server rule, shared direction rule.
-12. Set performance and accessibility budgets on day one: critical routes, device and network profile, bundle and image budget, axe and keyboard check.
-13. Build walking skeleton: smallest real end-to-end flow.
-14. Build features in vertical slices.
-15. Run simplify pass on every diff.
-16. Verify each slice with tests and real artifact checks.
-17. Independent review.
-18. Evidence pack.
+12. Set design system on day one: tokens, components, states, responsive rules, focus rule, content rules.
+13. Set performance and accessibility budgets on day one: critical routes, device and network profile, bundle and image budget, axe and keyboard check.
+14. Set token budget for agent context: core rules, skill load rule, context pack limit.
+15. Build walking skeleton: smallest real end-to-end flow.
+16. Build features in vertical slices.
+17. Run simplify pass on every diff.
+18. Verify each slice with tests and real artifact checks.
+19. Independent review.
+20. Evidence pack.
 
 Use `skills/code-bloat-control/SKILL.md` in Write mode for every slice.
 Use `skills/architecture-boundaries/SKILL.md` in Setup mode before folder structure hardens.
 Use `skills/performance-accessibility-gate/SKILL.md` in Setup mode before design system hardens.
+Use `skills/design-system-gate/SKILL.md` in Setup mode before UI patterns multiply.
+Use `skills/database-api-evaluator/SKILL.md` in Design mode before schema and API harden.
+Use one pack from `stack-packs/` after stack decision.
 
 ## Required Artifacts
 
@@ -47,13 +52,15 @@ Use `skills/performance-accessibility-gate/SKILL.md` in Setup mode before design
 - Architecture context diagram
 - Container diagram
 - Architecture boundary config
+- Design system config
 - Performance budget config
+- Database model and scorecard
 - API contracts
-- Database model
 - Threat model
 - Decision records
 - Verify recipe
 - Quality gate config
+- Token budget config
 - First walking skeleton
 
 ## Rules
@@ -62,7 +69,9 @@ Use `skills/performance-accessibility-gate/SKILL.md` in Setup mode before design
 - No shared Utils dumping ground.
 - Cross-feature code goes through public entry point, not internals.
 - Client code must not import database, secret, or server-only code.
+- Client must not control price, role, owner, stock, coupon, or order status.
 - Semantic HTML and visible focus are design system rules from day one.
+- Every component needs states that match its use: loading, empty, error, success, disabled, focus.
 - No third-party script without owner, purpose, and weight budget.
 - No dependency without dependency guard.
 - No flag or config key without owner and expiry.
@@ -76,6 +85,7 @@ Use `skills/performance-accessibility-gate/SKILL.md` in Setup mode before design
 - Data model affects billing or legal records
 - External service requires production credentials
 - Architecture adds layers with no current use
+- Design direction has no component, token, or state rule
 
 ## Done Proof
 
@@ -83,5 +93,5 @@ Use `skills/performance-accessibility-gate/SKILL.md` in Setup mode before design
 - Build passes
 - Tests pass
 - Main flow works in browser or API
-- Quality gate, bloat ratchet, architecture boundary gate, and performance budget gate configured
+- Quality gate, bloat ratchet, architecture boundary gate, performance budget gate, secret gate, and token budget gate configured
 - Evidence pack validates

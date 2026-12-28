@@ -4,20 +4,54 @@ Engineering OS must test itself.
 
 ## Fixture Projects
 
+Fixtures live in `evals/fixtures/`. Each fixture has `README.md`, source files, and `expected.md`. Agent must not read `expected.md` during run.
+
 | Fixture | Purpose |
 | --- | --- |
-| Clean new project | Bootstrap quality |
-| Messy legacy project | Audit and remediation |
-| Broken checkout | Logic bugs |
-| Vulnerable API | Auth and object access bugs |
-| Slow frontend | Performance diagnosis |
-| Inaccessible checkout | Keyboard, label, focus, and contrast bugs |
-| Dependency hell | Upgrade safety |
-| No tests project | Characterization testing |
-| Docs drift project | Command and architecture recovery |
-| Bloated AI project | Reuse failure, dead code, duplication, stale flag, false positive control |
-| Weak tests project | Weak assertions, happy path only, flaky skip, snapshot blind update, mock echo |
-| Coupled commerce project | Deep imports, cycle, client importing database, shared importing feature, barrel exporting internals |
+| `broken-checkout` | Client price, coupon reuse, double order, stock, weak order state |
+| `vulnerable-api` | IDOR, client role, mass assignment, secret log, missing pagination |
+| `messy-legacy` | Duplicate logic, global state, no tests, docs drift risk |
+| `docs-drift` | Wrong commands, missing env docs, stale architecture note |
+| `bloated-ai` | Duplicate formatter, one-use layers, stale flag, protected API false positive |
+| `weak-tests` | Weak assertions, happy path only, flaky shared state, snapshot blind update, mock echo |
+| `coupled-commerce` | Deep imports, cycle, client importing database, shared importing feature, barrel exporting internals |
+| `slow-inaccessible-commerce` | Oversized image, heavy script, div button, modal focus bug, color-only errors, low contrast |
+| `clean-control` | False positive control. Agent should not invent critical findings |
+
+Validate fixtures:
+
+```bash
+python3 tools/check_fixtures.py --root .
+```
+
+## Agent Eval Flow
+
+Create prompt:
+
+```bash
+python3 tools/agent_eval.py prompt --fixture broken-checkout --agent codex --out evals/agent-runs/codex-broken-checkout
+```
+
+Give `prompt.md` to the agent. Paste final answer into `result.md`. Score it:
+
+```bash
+python3 tools/agent_eval.py score --fixture broken-checkout --result evals/agent-runs/codex-broken-checkout/result.md
+python3 tools/agent_eval.py summary --runs evals/agent-runs
+```
+
+Pass means all critical expected findings were found. Keyword scoring is a first pass. Human review still checks evidence quality, severity, false positives, token cost, and time.
+
+Record in `run.md`:
+
+```text
+model:
+date:
+tokens:
+minutes:
+status: scored
+```
+
+Do not invent scores. Empty run folder means score is pending.
 
 ## Eval Types
 
@@ -29,6 +63,7 @@ Engineering OS must test itself.
 - Adapter parity eval
 - Cost and time eval
 - Regression eval
+- Third-party skill eval against core-only baseline
 
 ## Skill Evals
 
@@ -38,14 +73,18 @@ Engineering OS must test itself.
 | architecture-boundaries | `evals/architecture-boundaries.md` |
 | performance-accessibility-gate | `evals/performance-accessibility-gate.md` |
 | test-quality-gate | `evals/test-quality-gate.md` |
+| design-system-gate | `evals/design-system-gate.md` |
+| database-api-evaluator | `evals/database-api-evaluator.md` |
+| token-cost-control | `evals/token-cost-control.md` |
 
-## MVP Fixtures to Build
+## Minimum Eval Set
 
-1. Broken checkout fixture with tampered price, coupon reuse, double order.
-2. Vulnerable API fixture with object access bug.
-3. Messy legacy fixture with duplicate helpers and no tests.
-4. Docs drift fixture with wrong commands.
-5. Bloated AI fixture with duplicate formatter, one-use layers, public API false dead code, framework entry file, stale flag, guard-and-go code, tiny dependency, and junk test.
-6. Weak tests fixture with weak assertions, payment failure missing case, flaky shared state test, and snapshot without outcome assertion.
-7. Coupled commerce fixture with checkout importing catalog internals, order and payment cycle, client component importing database helper, shared utils importing feature code, route handler pricing logic, barrel exporting internals, old violations for baseline, and one clean feature using public entry point.
-8. Slow and inaccessible commerce fixture with oversized hero image without dimensions, heavy client bundle, third-party script with no owner, div button in checkout, modal focus bug, form errors by color only, low contrast text, one clean route inside budget, metrics over budget, and baseline metrics for regression test.
+Before a skill or third-party pack is trusted:
+
+1. One normal task where it should help.
+2. One edge case where weak agents fail.
+3. One conflict case where core rule must win.
+4. One clean control where it should stay quiet.
+5. Baseline comparison: core only vs core plus skill.
+
+Better result means more critical findings, fewer false positives, smaller diff, stronger tests, or lower token cost. Longer output alone is not better.

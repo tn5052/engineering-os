@@ -13,12 +13,15 @@
 9. Run simplify pass on diff.
 10. Run targeted test.
 11. Run related flow tests: PASS_TO_PASS.
-12. Review blast radius.
-13. Evidence pack.
+12. Run matching gates: diff bloat, scope, secrets, test weakening, architecture, performance, design, database, migration, dependency.
+13. Review blast radius.
+14. Evidence pack.
 
 Use `skills/code-bloat-control/SKILL.md` in Write mode.
 Use `skills/test-quality-gate/SKILL.md` for failing test, assertion strength, and regression proof.
 Use `skills/logic-test-pack/SKILL.md` when bug touches price, quantity, coupon, payment, order, stock, refund, or permission.
+Use `skills/database-api-evaluator/SKILL.md` when bug touches schema, endpoint, auth access, idempotency, webhook, or job.
+Use `skills/design-system-gate/SKILL.md` and `skills/performance-accessibility-gate/SKILL.md` when bug is UI state, layout, focus, or speed.
 
 ## Rules
 
@@ -38,4 +41,5 @@ Use `skills/logic-test-pack/SKILL.md` when bug touches price, quantity, coupon, 
 - Simplify pass recorded
 - Related flows still pass
 - Test weakening gate passes
+- Matching gates pass or skipped gate declared
 - Residual risks recorded

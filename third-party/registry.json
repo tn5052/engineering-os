@@ -7,17 +7,24 @@
       "type": "skill",
       "source": "Anthropic Skills",
       "decision": "adopt-optional",
-      "status": "pending-audit",
+      "status": "eval",
       "load_when": "Browser verification, screenshots, console logs",
-      "conflicts_with": [],
-      "source_url": null,
-      "license": "pending",
+      "conflicts_with": [
+        "performance-accessibility-gate",
+        "test-quality-gate"
+      ],
+      "source_url": "https://github.com/anthropics/skills",
+      "license": "Apache-2.0",
       "pinned_ref": null,
-      "risk": "unknown",
-      "audit_file": null,
-      "eval_cases": [],
+      "risk": "medium",
+      "audit_file": "third-party/audits/anthropic-webapp-testing.md",
+      "eval_cases": [
+        "broken-checkout browser flow",
+        "server already running",
+        "weak assertion conflict"
+      ],
       "contributed_by": null,
-      "last_checked": null
+      "last_checked": "2026-12-28"
     },
     {
       "id": "anthropic-frontend-design",
@@ -25,17 +32,24 @@
       "type": "skill",
       "source": "Anthropic Skills",
       "decision": "adapt-patterns",
-      "status": "pending-audit",
+      "status": "adapted",
       "load_when": "UI design tasks",
-      "conflicts_with": [],
-      "source_url": null,
-      "license": "pending",
+      "conflicts_with": [
+        "design-system-gate",
+        "performance-accessibility-gate"
+      ],
+      "source_url": "https://github.com/anthropics/skills",
+      "license": "Apache-2.0",
       "pinned_ref": null,
-      "risk": "unknown",
-      "audit_file": null,
-      "eval_cases": [],
+      "risk": "low",
+      "audit_file": "third-party/audits/anthropic-frontend-design.md",
+      "eval_cases": [
+        "generic landing page",
+        "existing brand system",
+        "keyboard broken pretty UI"
+      ],
       "contributed_by": null,
-      "last_checked": null
+      "last_checked": "2026-12-28"
     },
     {
       "id": "anthropic-skill-creator",
@@ -43,19 +57,24 @@
       "type": "skill",
       "source": "Anthropic Skills",
       "decision": "adopt-optional",
-      "status": "pending-audit",
+      "status": "eval",
       "load_when": "Creating or evaluating skills",
       "conflicts_with": [
-        "create-verify-skill"
+        "create-verify-skill",
+        "token-cost-control"
       ],
-      "source_url": null,
-      "license": "pending",
+      "source_url": "https://github.com/anthropics/skills",
+      "license": "Apache-2.0",
       "pinned_ref": null,
-      "risk": "unknown",
-      "audit_file": null,
-      "eval_cases": [],
+      "risk": "medium",
+      "audit_file": "third-party/audits/anthropic-skill-creator.md",
+      "eval_cases": [
+        "weak trigger improvement",
+        "overfit trigger",
+        "eval cost budget"
+      ],
       "contributed_by": null,
-      "last_checked": null
+      "last_checked": "2026-12-28"
     },
     {
       "id": "anthropic-mcp-builder",
@@ -63,17 +82,24 @@
       "type": "skill",
       "source": "Anthropic Skills",
       "decision": "adopt-optional",
-      "status": "pending-audit",
+      "status": "eval",
       "load_when": "Only when building an MCP server",
-      "conflicts_with": [],
-      "source_url": null,
-      "license": "pending",
+      "conflicts_with": [
+        "security-audit",
+        "dependency-guard"
+      ],
+      "source_url": "https://github.com/anthropics/skills",
+      "license": "Apache-2.0",
       "pinned_ref": null,
-      "risk": "unknown",
-      "audit_file": null,
-      "eval_cases": [],
+      "risk": "medium",
+      "audit_file": "third-party/audits/anthropic-mcp-builder.md",
+      "eval_cases": [
+        "read-only MCP tool",
+        "write tool approval",
+        "secret access blocked"
+      ],
       "contributed_by": null,
-      "last_checked": null
+      "last_checked": "2026-12-28"
     },
     {
       "id": "superpowers",
@@ -81,20 +107,26 @@
       "type": "skill-pack",
       "source": "Superpowers",
       "decision": "adapt-patterns",
-      "status": "pending-audit",
+      "status": "adapted",
       "load_when": "Planning, TDD, debugging, and review patterns",
       "conflicts_with": [
+        "mode-router",
         "think-before-code",
-        "debugging-root-cause"
+        "debugging-root-cause",
+        "test-quality-gate"
       ],
-      "source_url": null,
-      "license": "pending",
+      "source_url": "https://github.com/obra/superpowers",
+      "license": "MIT",
       "pinned_ref": null,
-      "risk": "unknown",
-      "audit_file": null,
-      "eval_cases": [],
+      "risk": "medium",
+      "audit_file": "third-party/audits/obra-superpowers.md",
+      "eval_cases": [
+        "planning depth",
+        "small fix stays small",
+        "core router conflict"
+      ],
       "contributed_by": null,
-      "last_checked": null
+      "last_checked": "2026-12-28"
     },
     {
       "id": "vercel-react-best-practices",
@@ -102,17 +134,24 @@
       "type": "skill",
       "source": "Vercel",
       "decision": "optional-stack-pack",
-      "status": "pending-audit",
+      "status": "eval",
       "load_when": "React or Next.js review and performance work",
-      "conflicts_with": [],
-      "source_url": null,
-      "license": "pending",
+      "conflicts_with": [
+        "performance-accessibility-gate",
+        "code-bloat-control"
+      ],
+      "source_url": "https://github.com/vercel-labs/agent-skills",
+      "license": "MIT declared in skill frontmatter, root LICENSE caution",
       "pinned_ref": null,
-      "risk": "unknown",
-      "audit_file": null,
-      "eval_cases": [],
+      "risk": "low",
+      "audit_file": "third-party/audits/vercel-react-best-practices.md",
+      "eval_cases": [
+        "waterfall issue",
+        "small component over-optimization",
+        "measured budget conflict"
+      ],
       "contributed_by": null,
-      "last_checked": null
+      "last_checked": "2026-12-28"
     },
     {
       "id": "context7",
@@ -120,17 +159,25 @@
       "type": "tool",
       "source": "Context7",
       "decision": "tool-not-skill",
-      "status": "pending-audit",
+      "status": "eval",
       "load_when": "Latest docs matched to installed package version",
-      "conflicts_with": [],
-      "source_url": null,
-      "license": "pending",
+      "conflicts_with": [
+        "project-doctor",
+        "token-cost-control",
+        "security-audit"
+      ],
+      "source_url": "https://github.com/upstash/context7",
+      "license": "MIT client, hosted backend service",
       "pinned_ref": null,
-      "risk": "unknown",
-      "audit_file": null,
-      "eval_cases": [],
+      "risk": "medium",
+      "audit_file": "third-party/audits/context7.md",
+      "eval_cases": [
+        "installed version docs",
+        "wrong major version",
+        "private code query blocked"
+      ],
       "contributed_by": null,
-      "last_checked": null
+      "last_checked": "2026-12-28"
     },
     {
       "id": "cloudflare-security-audit",
@@ -138,19 +185,25 @@
       "type": "skill",
       "source": "Cloudflare",
       "decision": "adapt-patterns",
-      "status": "pending-audit",
+      "status": "adapted",
       "load_when": "Deep security audit",
       "conflicts_with": [
-        "security-audit"
+        "security-audit",
+        "existing-project-audit",
+        "token-cost-control"
       ],
-      "source_url": null,
-      "license": "pending",
+      "source_url": "https://github.com/cloudflare/security-audit-skill",
+      "license": "MIT",
       "pinned_ref": null,
-      "risk": "unknown",
-      "audit_file": null,
-      "eval_cases": [],
+      "risk": "medium",
+      "audit_file": "third-party/audits/cloudflare-security-audit.md",
+      "eval_cases": [
+        "IDOR finding",
+        "false positive rejection",
+        "secret redaction"
+      ],
       "contributed_by": null,
-      "last_checked": null
+      "last_checked": "2026-12-28"
     },
     {
       "id": "pstack",
@@ -158,19 +211,25 @@
       "type": "skill-pack",
       "source": "Cursor pstack",
       "decision": "adapt-patterns",
-      "status": "pending-audit",
+      "status": "adapted",
       "load_when": "Mode routing, playbooks, verification patterns",
       "conflicts_with": [
-        "mode-router"
+        "mode-router",
+        "think-before-code",
+        "token-cost-control"
       ],
-      "source_url": null,
-      "license": "pending",
+      "source_url": "https://github.com/cursor/plugins/tree/main/pstack",
+      "license": "MIT",
       "pinned_ref": null,
-      "risk": "unknown",
-      "audit_file": null,
-      "eval_cases": [],
+      "risk": "medium",
+      "audit_file": "third-party/audits/cursor-pstack.md",
+      "eval_cases": [
+        "investigation depth",
+        "small fix stays small",
+        "core router conflict"
+      ],
       "contributed_by": null,
-      "last_checked": null
+      "last_checked": "2026-12-28"
     }
   ]
 }
