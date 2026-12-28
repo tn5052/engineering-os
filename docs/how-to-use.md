@@ -4,13 +4,15 @@ This guide shows the current supported way to use Engineering OS with any coding
 
 Status: the adapter compiler is not built yet. Manual install is the current way. Do not copy the whole toolkit into every project.
 
+Agent paths last checked: 2026-12-28. Verify again before relying on a new agent version.
+
 ## Mental Model
 
 | Part | Where it lives | Purpose |
 | --- | --- | --- |
 | Engineering OS toolkit | One clone on your machine | Core rules, playbooks, skills, CLI |
 | Target project | Your app repo | Code, project docs, evidence |
-| Coding agent | Claude Code, Codex, Cursor, Copilot, OpenCode, Gemini CLI | Reads instructions and does the work |
+| Coding agent | Antigravity, Claude Code, Codex, Cursor, Copilot, OpenCode, Windsurf, Cline, Kilo Code, Kiro, and more | Reads instructions and does the work |
 | Evidence | Target project `.evidence/` | Proof that work was verified |
 
 Rule: one toolkit clone, many projects. Each project gets only small pointer files and its own docs.
@@ -65,7 +67,9 @@ Rules:
 - Task evidence goes in `.evidence/<TASK-ID>/`.
 ```
 
-Add this to `CLAUDE.md` for Claude Code. Append if the file already exists.
+For most agents, `AGENTS.md` is enough. Add a pointer file only if your agent needs one. See section 5.
+
+For Claude Code, add this to `CLAUDE.md`. Append if the file already exists.
 
 ```md
 Read `AGENTS.md` first. Follow the Engineering OS section in it.
@@ -98,7 +102,7 @@ git init
 mkdir -p docs/engineering-os .evidence
 ```
 
-Add the same `AGENTS.md` Engineering OS section and `CLAUDE.md` pointer from section 2.
+Add the same `AGENTS.md` Engineering OS section from section 2. Add an agent pointer file only if your agent needs one.
 
 Then open your coding agent in the project root and paste the new project prompt from section 4. Fill the blanks first.
 
@@ -238,20 +242,49 @@ Findings first, ordered by severity, with file and line evidence.
 Say clearly what was not checked.
 ```
 
-## 5. Agent Pointer Files
+## 5. Agent Support Matrix
 
-Until the adapter compiler exists, each agent gets a small pointer to `AGENTS.md`.
+Canonical source is project `AGENTS.md`. Pointer files stay small.
 
-| Agent | Pointer file | Content |
+### Primary Support
+
+| Agent | Instructions | Skills Folder |
 | --- | --- | --- |
-| Claude Code | `CLAUDE.md` | Read `AGENTS.md` first |
-| Codex | `AGENTS.md` | Main instructions live here |
-| Cursor | `.cursor/rules/engineering-os.mdc` | Read `AGENTS.md` first |
-| GitHub Copilot | `.github/muse-instructions.md` | Read `AGENTS.md` first |
-| OpenCode | `AGENTS.md` | Main instructions live here |
-| Gemini CLI | `GEMINI.md` | Read `AGENTS.md` first |
+| Google Antigravity | `AGENTS.md`, optional `.agents/rules/*.md` | `.agents/skills/<name>/SKILL.md` |
+| Claude Code | `CLAUDE.md` pointer to `AGENTS.md` | `.claude/skills/<name>/SKILL.md` |
+| Codex | `AGENTS.md` | `.agents/skills/<name>/SKILL.md` |
+| Cursor | `AGENTS.md` or `.cursor/rules/*.mdc` | `.agents/skills/` or `.cursor/skills/` |
+| GitHub Copilot | `AGENTS.md` or `.github/copilot-instructions.md` | `.github/skills/`, `.agents/skills/`, or `.claude/skills/` |
+| OpenCode | `AGENTS.md` | `.opencode/skills/`, `.agents/skills/`, or `.claude/skills/` |
+| Windsurf / Devin Desktop | `AGENTS.md`, optional `.devin/rules/*.md` | Agent skills where supported |
+| Cline | `AGENTS.md`, `.clinerules/`, or `.cline/rules/` | `.cline/skills/`, `.agents/skills/`, or `.claude/skills/` |
+| Kilo Code | `AGENTS.md` | `.kilo/skills/` or `.agents/skills/` |
+| Kiro | `AGENTS.md` steering or `.kiro/steering/*.md` | `.kiro/skills/<name>/SKILL.md` |
 
-Do not maintain six copies of the rules. One source: `AGENTS.md` plus the toolkit.
+Notes:
+
+- Antigravity replaces Gemini CLI in this toolkit. Antigravity may read `GEMINI.md` for compatibility, but Engineering OS uses `AGENTS.md` as canonical.
+- Shared skills should prefer `.agents/skills/` where supported.
+- Claude Code skills go in `.claude/skills/` until the compiler generates them.
+- Cursor `.mdc` rules need frontmatter. Plain `AGENTS.md` is simpler for manual install.
+
+### Secondary Support
+
+| Agent | Setup | Warning |
+| --- | --- | --- |
+| Zed | `AGENTS.md` | Zed reads one project instruction file by priority. Old `.rules` style files can shadow `AGENTS.md`. |
+| JetBrains Junie | `AGENTS.md` or `.junie/AGENTS.md` | `.junie/AGENTS.md` can be exclusive. Make it a pointer or do not create it. |
+| Aider | `.aider.conf.yml` with `read: AGENTS.md` | No automatic `AGENTS.md` discovery. |
+| Continue | `.continue/rules/*.md` | Verify current maintenance status before targeting. |
+
+### Legacy
+
+| Agent | Decision |
+| --- | --- |
+| Gemini CLI | Do not target. Use Google Antigravity. |
+| Roo Code | Discontinued. Legacy pointer only. |
+
+Do not maintain many copies of the rules. One source: `AGENTS.md` plus the toolkit.
 
 ## 6. Daily Flow
 
@@ -278,9 +311,16 @@ Do not maintain six copies of the rules. One source: `AGENTS.md` plus the toolki
 Planned, not built yet:
 
 ```bash
+engineering-os install --project . --agent antigravity
 engineering-os install --project . --agent claude-code
 engineering-os install --project . --agent codex
 engineering-os install --project . --agent cursor
+engineering-os install --project . --agent copilot
+engineering-os install --project . --agent opencode
+engineering-os install --project . --agent windsurf
+engineering-os install --project . --agent cline
+engineering-os install --project . --agent kilo-code
+engineering-os install --project . --agent kiro
 ```
 
 The compiler will generate agent files from core. Until then, manual pointer files are the supported install.

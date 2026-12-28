@@ -11,7 +11,9 @@ It supports two entry paths:
 
 Read the usage guide first: [docs/how-to-use.md](docs/how-to-use.md)
 
-It covers manual install in an existing project, creating a new project, and copy-paste prompts for Claude Code, Codex, Cursor, Copilot, OpenCode, and Gemini CLI.
+It covers manual install in an existing project, creating a new project, and copy-paste prompts for Google Antigravity, Claude Code, Codex, Cursor, GitHub Copilot, OpenCode, Windsurf / Devin Desktop, Cline, Kilo Code, Kiro, and more.
+
+Adapter support matrix: [adapters/README.md](adapters/README.md)
 
 ## Core Rule
 
@@ -63,7 +65,7 @@ python3 -m unittest discover -s tests -v
 | `gates/` | Deterministic checks |
 | `tools/` | CLI tools |
 | `templates/` | Project and task templates |
-| `adapters/` | Agent adapter notes |
+| `adapters/` | Agent adapter support matrix |
 | `stack-packs/` | Stack-specific guidance |
 | `evals/` | Fixtures and eval plan |
 | `third-party/` | Third party skill registry and audit status |
