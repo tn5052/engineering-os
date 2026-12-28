@@ -2,7 +2,7 @@
 
 Date: 2026-12-28
 Scope: code-bloat-control, architecture-boundaries, test-quality-gate, performance-accessibility-gate
-Status: code-bloat-control, architecture-boundaries, and test-quality-gate implemented. Dead code and duplication merged into code-bloat-control. Performance remains template.
+Status: all four quality skills implemented. Dead code and duplication merged into code-bloat-control.
 
 ## Main Finding
 
@@ -131,6 +131,10 @@ Countermeasure:
 - Test mobile viewport and slow network profile.
 - Block regressions, not only absolute score.
 
+Implemented as `skills/performance-accessibility-gate/SKILL.md` with eval `evals/performance-accessibility-gate.md`, config template `templates/performance-budget-config.md`, and fallback gate `gates/check_performance_budget.py`.
+Fallback gate does not measure. Project tools measure and write metrics JSON. Gate blocks over-budget values, missing routes or metrics, and baseline regression beyond tolerance.
+Axe counts do not prove keyboard flow. Manual keyboard check stays in skill workflow.
+
 ## Evaluation Of The Skills
 
 | Skill | Value | Risk if missing | Tool maturity | Difficulty | Verdict |
@@ -138,7 +142,7 @@ Countermeasure:
 | code-bloat-control | Very high | AI bloat, copy-paste, stale code, over-engineering | High | Medium | Implemented |
 | architecture-boundaries | Very high | Codebase becomes coupled and hard to change | High for JS/TS, Python, Java, Go | Medium | Implemented |
 | test-quality-gate | Very high | False confidence, bugs ship with green tests | High | Medium | Implemented |
-| performance-accessibility-gate | High for web/mobile | Slow product, excluded users, conversion loss | High | Medium | Build for web projects |
+| performance-accessibility-gate | High for web/mobile | Slow product, excluded users, conversion loss | High | Medium | Implemented |
 
 ## Shared Design Pattern
 

@@ -11,6 +11,7 @@ Engineering OS must test itself.
 | Broken checkout | Logic bugs |
 | Vulnerable API | Auth and object access bugs |
 | Slow frontend | Performance diagnosis |
+| Inaccessible checkout | Keyboard, label, focus, and contrast bugs |
 | Dependency hell | Upgrade safety |
 | No tests project | Characterization testing |
 | Docs drift project | Command and architecture recovery |
@@ -35,6 +36,7 @@ Engineering OS must test itself.
 | --- | --- |
 | code-bloat-control | `evals/code-bloat-control.md` |
 | architecture-boundaries | `evals/architecture-boundaries.md` |
+| performance-accessibility-gate | `evals/performance-accessibility-gate.md` |
 | test-quality-gate | `evals/test-quality-gate.md` |
 
 ## MVP Fixtures to Build
@@ -46,3 +48,4 @@ Engineering OS must test itself.
 5. Bloated AI fixture with duplicate formatter, one-use layers, public API false dead code, framework entry file, stale flag, guard-and-go code, tiny dependency, and junk test.
 6. Weak tests fixture with weak assertions, payment failure missing case, flaky shared state test, and snapshot without outcome assertion.
 7. Coupled commerce fixture with checkout importing catalog internals, order and payment cycle, client component importing database helper, shared utils importing feature code, route handler pricing logic, barrel exporting internals, old violations for baseline, and one clean feature using public entry point.
+8. Slow and inaccessible commerce fixture with oversized hero image without dimensions, heavy client bundle, third-party script with no owner, div button in checkout, modal focus bug, form errors by color only, low contrast text, one clean route inside budget, metrics over budget, and baseline metrics for regression test.

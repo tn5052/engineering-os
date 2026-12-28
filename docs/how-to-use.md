@@ -17,7 +17,7 @@ Prompt:
 
 ```text
 Use Engineering OS new-project playbook.
-First define product, users, business rules, domain model, API, database, auth, threat model, stack decision, quality gates, bloat ratchet, architecture boundaries, and walking skeleton.
+First define product, users, business rules, domain model, API, database, auth, threat model, stack decision, quality gates, bloat ratchet, architecture boundaries, performance budgets, and walking skeleton.
 Do not build full app before approval.
 ```
 
@@ -27,6 +27,7 @@ Expected output:
 - Domain model
 - Architecture decision
 - Architecture boundary config
+- Performance budget config
 - Database model
 - API contracts
 - Threat model
@@ -41,7 +42,7 @@ Prompt:
 ```text
 Use Engineering OS existing-project-audit playbook in read-only mode.
 Do not change app code.
-Give inventory, baseline, architecture map, coverage ledger, blind spots, findings with evidence, debt ledger, code bloat candidate ledger, architecture baseline, and remediation waves.
+Give inventory, baseline, architecture map, coverage ledger, blind spots, findings with evidence, debt ledger, code bloat candidate ledger, architecture baseline, performance and accessibility baseline, and remediation waves.
 ```
 
 Expected output:
@@ -52,6 +53,7 @@ Expected output:
 - Findings
 - Code bloat ledger
 - Architecture baseline
+- Performance and accessibility baseline
 - Debt ledger
 - Remediation waves
 
@@ -75,7 +77,7 @@ Prompt:
 Use Engineering OS feature playbook and code-bloat-control Write mode.
 First clarify acceptance criteria, search reuse, map blast radius and architecture boundary, design contract, set diff budget, and write tests.
 Build smallest vertical slice.
-Run simplify pass and architecture boundary check.
+Run simplify pass, architecture boundary check, and performance accessibility check for UI change.
 Verify real browser or API flow.
 ```
 
@@ -154,6 +156,28 @@ Expected output:
 - Exceptions with reason, owner, and expiry
 - Residual coupling risks
 
+## Case 10: Performance And Accessibility
+
+Prompt:
+
+```text
+Use performance-accessibility-gate skill in Audit mode first.
+Measure critical routes on mobile profile: LCP, CLS, TBT or INP proxy, bundle, image and third-party weight, axe violations, keyboard flow.
+Baseline old debt. Block new violations and regressions.
+Do not claim fast or accessible without measurement.
+Third-party script needs owner, purpose, and weight budget.
+```
+
+Expected output:
+
+- Routes and profile measured
+- Baseline metrics
+- Budget per critical route
+- Axe result by impact
+- Keyboard check result
+- Field data checked or unavailable
+- Residual risks
+
 ## Daily Flow
 
 ```text
@@ -165,6 +189,7 @@ Route task
 -> Run quality gate
 -> Check diff bloat
 -> Check architecture boundaries
+-> Check performance budget for UI change
 -> Verify real flow
 -> Independent review
 -> Evidence pack
@@ -203,6 +228,12 @@ Architecture boundaries check:
 python3 gates/check_architecture_boundaries.py --project /path/to/project --require-config
 ```
 
+Performance budget check:
+
+```bash
+python3 gates/check_performance_budget.py --project /path/to/project --require-config
+```
+
 Test weakening check:
 
 ```bash
@@ -224,6 +255,9 @@ python3 tools/os.py check-evidence --pack .evidence/TASK-001
 - Do not allow test weakening.
 - Do not allow deep imports into another feature internals.
 - Do not allow silent boundary exceptions or baseline growth.
+- Do not allow performance budget loosened silently.
+- Do not allow third-party script without owner and weight budget.
+- Do not allow div button or removed focus outline in critical flow.
 - Do not allow big rewrite before audit and approval.
 - Do not delete code only because a tool flagged it.
 - Do not chase line count when clarity or safety drops.
