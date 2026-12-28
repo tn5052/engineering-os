@@ -2,7 +2,7 @@
 
 Date: 2026-12-28
 Scope: code-bloat-control, architecture-boundaries, test-quality-gate, performance-accessibility-gate
-Status: code-bloat-control and test-quality-gate implemented. Dead code and duplication merged into code-bloat-control. Architecture and performance remain templates.
+Status: code-bloat-control, architecture-boundaries, and test-quality-gate implemented. Dead code and duplication merged into code-bloat-control. Performance remains template.
 
 ## Main Finding
 
@@ -84,6 +84,9 @@ Countermeasure:
 - Require public entry points for features and packages.
 - Record architecture decisions when a boundary changes.
 
+Implemented as `skills/architecture-boundaries/SKILL.md` with eval `evals/architecture-boundaries.md`, config template `templates/architecture-boundaries-config.md`, and fallback gate `gates/check_architecture_boundaries.py`.
+Fallback gate checks forbidden imports with baseline ratchet. Cycle detection stays with stack tool such as dependency-cruiser, import-linter, or ArchUnit.
+
 ### Test Quality Gate
 
 AI mistakes:
@@ -133,7 +136,7 @@ Countermeasure:
 | Skill | Value | Risk if missing | Tool maturity | Difficulty | Verdict |
 | --- | --- | --- | --- | --- | --- |
 | code-bloat-control | Very high | AI bloat, copy-paste, stale code, over-engineering | High | Medium | Implemented |
-| architecture-boundaries | Very high | Codebase becomes coupled and hard to change | High for JS/TS, Python, Java, Go | Medium | Build next |
+| architecture-boundaries | Very high | Codebase becomes coupled and hard to change | High for JS/TS, Python, Java, Go | Medium | Implemented |
 | test-quality-gate | Very high | False confidence, bugs ship with green tests | High | Medium | Implemented |
 | performance-accessibility-gate | High for web/mobile | Slow product, excluded users, conversion loss | High | Medium | Build for web projects |
 

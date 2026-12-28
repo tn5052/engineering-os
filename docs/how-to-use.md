@@ -17,7 +17,7 @@ Prompt:
 
 ```text
 Use Engineering OS new-project playbook.
-First define product, users, business rules, domain model, API, database, auth, threat model, stack decision, quality gates, bloat ratchet, and walking skeleton.
+First define product, users, business rules, domain model, API, database, auth, threat model, stack decision, quality gates, bloat ratchet, architecture boundaries, and walking skeleton.
 Do not build full app before approval.
 ```
 
@@ -26,6 +26,7 @@ Expected output:
 - Product brief
 - Domain model
 - Architecture decision
+- Architecture boundary config
 - Database model
 - API contracts
 - Threat model
@@ -40,7 +41,7 @@ Prompt:
 ```text
 Use Engineering OS existing-project-audit playbook in read-only mode.
 Do not change app code.
-Give inventory, baseline, architecture map, coverage ledger, blind spots, findings with evidence, debt ledger, code bloat candidate ledger, and remediation waves.
+Give inventory, baseline, architecture map, coverage ledger, blind spots, findings with evidence, debt ledger, code bloat candidate ledger, architecture baseline, and remediation waves.
 ```
 
 Expected output:
@@ -50,6 +51,7 @@ Expected output:
 - Coverage ledger
 - Findings
 - Code bloat ledger
+- Architecture baseline
 - Debt ledger
 - Remediation waves
 
@@ -71,9 +73,9 @@ Prompt:
 
 ```text
 Use Engineering OS feature playbook and code-bloat-control Write mode.
-First clarify acceptance criteria, search reuse, map blast radius, design contract, set diff budget, and write tests.
+First clarify acceptance criteria, search reuse, map blast radius and architecture boundary, design contract, set diff budget, and write tests.
 Build smallest vertical slice.
-Run simplify pass.
+Run simplify pass and architecture boundary check.
 Verify real browser or API flow.
 ```
 
@@ -130,6 +132,28 @@ First prove module isolation, frozen behavior checks, protected API, dropped beh
 Do not rewrite auth, payment, order, stock, permission, or migration code on weak tests.
 ```
 
+## Case 9: Architecture Boundaries
+
+Prompt:
+
+```text
+Use architecture-boundaries skill in Audit mode first.
+Detect intended architecture, ownership map, public entry points, client and server boundary, and existing tool.
+Baseline old violations. Block new violations.
+Do not reshuffle folders or add silent exceptions.
+Boundary change needs decision record.
+```
+
+Expected output:
+
+- Architecture style detected
+- Ownership map
+- Rules added or changed
+- Baseline violations
+- New violations
+- Exceptions with reason, owner, and expiry
+- Residual coupling risks
+
 ## Daily Flow
 
 ```text
@@ -140,6 +164,7 @@ Route task
 -> Simplify pass
 -> Run quality gate
 -> Check diff bloat
+-> Check architecture boundaries
 -> Verify real flow
 -> Independent review
 -> Evidence pack
@@ -172,6 +197,12 @@ python3 gates/check_diff_bloat.py --project /path/to/project --mode warn
 python3 gates/check_diff_bloat.py --project /path/to/project --mode block --max-files 20 --max-added 1000 --max-net 800
 ```
 
+Architecture boundaries check:
+
+```bash
+python3 gates/check_architecture_boundaries.py --project /path/to/project --require-config
+```
+
 Test weakening check:
 
 ```bash
@@ -191,6 +222,8 @@ python3 tools/os.py check-evidence --pack .evidence/TASK-001
 - Do not skip audit for existing project.
 - Do not accept done without evidence.
 - Do not allow test weakening.
+- Do not allow deep imports into another feature internals.
+- Do not allow silent boundary exceptions or baseline growth.
 - Do not allow big rewrite before audit and approval.
 - Do not delete code only because a tool flagged it.
 - Do not chase line count when clarity or safety drops.

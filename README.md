@@ -8,6 +8,7 @@ It is built for two cases:
 2. Existing project: audit first, then fix in safe waves.
 
 It also controls AI code bloat: reuse before writing, minimum necessary complexity, evidence before deletion, cleanup in small batches.
+It also controls architecture drift: public entry points, one-way dependencies, baseline old violations, block new violations.
 It also controls test quality: green tests are not proof, tests must fail when behavior breaks.
 
 ## Core Rule
@@ -26,6 +27,7 @@ Human approves risk.
 - Classifies risk: green, yellow, red.
 - Forces audit before change in existing projects.
 - Prevents code bloat in new code and audits bloat in existing code.
+- Enforces architecture boundaries with executable rules, public entry points, and baseline ratchet.
 - Judges test strength: FAIL_TO_PASS, PASS_TO_PASS, assertion quality, mutation on critical logic.
 - Requires tests, verification, review, and evidence before done.
 - Records findings, debt, blind spots, and residual risks.
@@ -74,6 +76,12 @@ Check diff bloat:
 python3 gates/check_diff_bloat.py --project /path/to/project --mode warn
 ```
 
+Check architecture boundaries:
+
+```bash
+python3 gates/check_architecture_boundaries.py --project /path/to/project --require-config
+```
+
 Check test weakening:
 
 ```bash
@@ -100,6 +108,9 @@ MVP foundation is in place:
 - Code bloat control skill with Write, Audit, Cleanup, Rewrite modes
 - Code bloat ledger template and eval cases
 - Diff bloat gate
+- Architecture boundaries skill with Setup, Audit, Change modes
+- Architecture config template and eval cases
+- Architecture boundaries gate with baseline ratchet
 - Test quality gate skill with FAIL_TO_PASS, PASS_TO_PASS, assertion strength, mutation, flaky control
 - Test quality eval cases
 - Test weakening gate
@@ -107,14 +118,13 @@ MVP foundation is in place:
 - Evidence pack CLI
 - Audit inventory CLI
 - Toolkit validator
-- Tests for CLI, diff bloat gate, and test weakening gate
+- Tests for CLI, diff bloat gate, architecture boundaries gate, and test weakening gate
 
 Next build steps:
 
-1. Build eval fixtures: broken checkout, vulnerable API, messy legacy, docs drift, bloated AI project, weak tests project.
-2. Implement architecture-boundaries skill from template.
-3. Implement performance-accessibility-gate skill from template.
-4. Add adapter installers for Codex, Claude Code, Cursor, and generic agents.
-5. Add stack packs for Next.js commerce, Python API, and mobile.
-6. Add debt ratchet, duplication ratchet, and unused export ratchet gates.
-7. Add skill trigger evals.
+1. Build eval fixtures: broken checkout, vulnerable API, messy legacy, docs drift, bloated AI project, weak tests project, coupled commerce project.
+2. Implement performance-accessibility-gate skill from template.
+3. Add adapter installers for Codex, Claude Code, Cursor, and generic agents.
+4. Add stack packs for Next.js commerce, Python API, and mobile.
+5. Add debt ratchet, duplication ratchet, and unused export ratchet gates.
+6. Add skill trigger evals.
