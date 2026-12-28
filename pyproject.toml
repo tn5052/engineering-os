@@ -1,0 +1,17 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "engineering-os"
+version = "0.1.0"
+description = "Agent-agnostic toolkit for building, auditing, and fixing software with evidence."
+requires-python = ">=3.9"
+readme = "README.md"
+license = { text = "Private" }
+
+[tool.engineering-os]
+validate = "python3 tools/os.py validate --root ."
+test = "python3 -m unittest discover -s tests -v"
+doctor = "python3 tools/os.py doctor --project ."
+audit = "python3 tools/os.py audit --project . --out .engineering-os/audit"

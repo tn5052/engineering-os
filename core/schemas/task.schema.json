@@ -1,0 +1,70 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": true,
+  "properties": {
+    "acceptance_criteria": {
+      "items": {
+        "type": "string"
+      },
+      "type": "array"
+    },
+    "approval_required": {
+      "type": "boolean"
+    },
+    "id": {
+      "type": "string"
+    },
+    "playbook": {
+      "type": "string"
+    },
+    "project_type": {
+      "enum": [
+        "new",
+        "existing"
+      ],
+      "type": "string"
+    },
+    "risk": {
+      "enum": [
+        "green",
+        "yellow",
+        "red"
+      ],
+      "type": "string"
+    },
+    "scope": {
+      "items": {
+        "type": "string"
+      },
+      "type": "array"
+    },
+    "status": {
+      "enum": [
+        "planned",
+        "approved",
+        "building",
+        "verifying",
+        "review",
+        "done",
+        "blocked"
+      ],
+      "type": "string"
+    },
+    "title": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "id",
+    "title",
+    "project_type",
+    "playbook",
+    "risk",
+    "scope",
+    "acceptance_criteria",
+    "approval_required",
+    "status"
+  ],
+  "title": "Engineering OS Task",
+  "type": "object"
+}

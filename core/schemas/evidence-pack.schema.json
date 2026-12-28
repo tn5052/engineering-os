@@ -1,0 +1,43 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": true,
+  "properties": {
+    "commands_run": {
+      "items": {
+        "type": "string"
+      },
+      "type": "array"
+    },
+    "required_files": {
+      "items": {
+        "type": "string"
+      },
+      "type": "array"
+    },
+    "residual_risks": {
+      "items": {
+        "type": "string"
+      },
+      "type": "array"
+    },
+    "reviewer": {
+      "type": "string"
+    },
+    "task_id": {
+      "type": "string"
+    },
+    "tests_passed": {
+      "type": "boolean"
+    }
+  },
+  "required": [
+    "task_id",
+    "required_files",
+    "commands_run",
+    "tests_passed",
+    "reviewer",
+    "residual_risks"
+  ],
+  "title": "Engineering OS Evidence Pack",
+  "type": "object"
+}

@@ -1,0 +1,98 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": true,
+  "properties": {
+    "approval_required": {
+      "type": "boolean"
+    },
+    "area": {
+      "type": "string"
+    },
+    "blast_radius": {
+      "items": {
+        "type": "string"
+      },
+      "type": "array"
+    },
+    "confidence": {
+      "enum": [
+        "low",
+        "medium",
+        "high"
+      ],
+      "type": "string"
+    },
+    "effort": {
+      "enum": [
+        "small",
+        "medium",
+        "large"
+      ],
+      "type": "string"
+    },
+    "evidence": {
+      "minLength": 10,
+      "type": "string"
+    },
+    "id": {
+      "pattern": "^[A-Z]+-[0-9]+$",
+      "type": "string"
+    },
+    "impact": {
+      "type": "string"
+    },
+    "required_test": {
+      "type": "string"
+    },
+    "root_cause": {
+      "type": "string"
+    },
+    "severity": {
+      "enum": [
+        "P0",
+        "P1",
+        "P2",
+        "P3"
+      ],
+      "type": "string"
+    },
+    "status": {
+      "enum": [
+        "lead",
+        "confirmed",
+        "planned",
+        "fixing",
+        "fixed",
+        "verified",
+        "accepted-risk",
+        "false-positive"
+      ],
+      "type": "string"
+    },
+    "suggested_fix": {
+      "type": "string"
+    },
+    "title": {
+      "minLength": 5,
+      "type": "string"
+    }
+  },
+  "required": [
+    "id",
+    "title",
+    "severity",
+    "confidence",
+    "area",
+    "evidence",
+    "impact",
+    "blast_radius",
+    "root_cause",
+    "suggested_fix",
+    "required_test",
+    "effort",
+    "approval_required",
+    "status"
+  ],
+  "title": "Engineering OS Finding",
+  "type": "object"
+}

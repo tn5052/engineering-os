@@ -1,0 +1,40 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": true,
+  "properties": {
+    "commands": {
+      "type": "object"
+    },
+    "generated_at": {
+      "type": "string"
+    },
+    "name": {
+      "type": "string"
+    },
+    "path": {
+      "type": "string"
+    },
+    "risk_areas": {
+      "items": {
+        "type": "string"
+      },
+      "type": "array"
+    },
+    "stack": {
+      "items": {
+        "type": "string"
+      },
+      "type": "array"
+    }
+  },
+  "required": [
+    "name",
+    "path",
+    "stack",
+    "commands",
+    "risk_areas",
+    "generated_at"
+  ],
+  "title": "Engineering OS Project Profile",
+  "type": "object"
+}

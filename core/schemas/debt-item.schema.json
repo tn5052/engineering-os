@@ -1,0 +1,53 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": true,
+  "properties": {
+    "baseline": {
+      "type": "number"
+    },
+    "current": {
+      "type": "number"
+    },
+    "direction": {
+      "enum": [
+        "lower-is-better",
+        "higher-is-better"
+      ],
+      "type": "string"
+    },
+    "id": {
+      "type": "string"
+    },
+    "metric": {
+      "type": "string"
+    },
+    "owner": {
+      "type": "string"
+    },
+    "status": {
+      "enum": [
+        "baseline",
+        "improving",
+        "blocked",
+        "done",
+        "accepted-risk"
+      ],
+      "type": "string"
+    },
+    "target": {
+      "type": "number"
+    }
+  },
+  "required": [
+    "id",
+    "metric",
+    "baseline",
+    "current",
+    "target",
+    "direction",
+    "owner",
+    "status"
+  ],
+  "title": "Engineering OS Debt Item",
+  "type": "object"
+}
