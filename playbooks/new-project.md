@@ -27,14 +27,16 @@ User has an idea, empty repo, or wants a new website, app, API, or tool.
 8. Choose stack with decision record.
 9. Bootstrap repo, commands, CI, templates, quality gates, and verify recipe.
 10. Set bloat ratchet on day one: reuse rule, abstraction admission, diff budget, duplication and unused checks.
-11. Build walking skeleton: smallest real end-to-end flow.
-12. Build features in vertical slices.
-13. Run simplify pass on every diff.
-14. Verify each slice with tests and real artifact checks.
-15. Independent review.
-16. Evidence pack.
+11. Set architecture boundaries on day one: style decision, public entry points, cycle rule, feature internal rule, client and server rule, shared direction rule.
+12. Build walking skeleton: smallest real end-to-end flow.
+13. Build features in vertical slices.
+14. Run simplify pass on every diff.
+15. Verify each slice with tests and real artifact checks.
+16. Independent review.
+17. Evidence pack.
 
 Use `skills/code-bloat-control/SKILL.md` in Write mode for every slice.
+Use `skills/architecture-boundaries/SKILL.md` in Setup mode before folder structure hardens.
 
 ## Required Artifacts
 
@@ -42,6 +44,7 @@ Use `skills/code-bloat-control/SKILL.md` in Write mode for every slice.
 - Domain model
 - Architecture context diagram
 - Container diagram
+- Architecture boundary config
 - API contracts
 - Database model
 - Threat model
@@ -54,6 +57,8 @@ Use `skills/code-bloat-control/SKILL.md` in Write mode for every slice.
 
 - No generic layers before real need.
 - No shared Utils dumping ground.
+- Cross-feature code goes through public entry point, not internals.
+- Client code must not import database, secret, or server-only code.
 - No dependency without dependency guard.
 - No flag or config key without owner and expiry.
 - Reuse design system and project code before creating new component or helper.
@@ -73,5 +78,5 @@ Use `skills/code-bloat-control/SKILL.md` in Write mode for every slice.
 - Build passes
 - Tests pass
 - Main flow works in browser or API
-- Quality gate and bloat ratchet configured
+- Quality gate, bloat ratchet, and architecture boundary gate configured
 - Evidence pack validates

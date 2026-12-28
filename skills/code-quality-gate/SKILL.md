@@ -10,6 +10,9 @@ Senior quality is not opinion. It is tool output, triage, fix, and evidence.
 For bloat decisions, use `skills/code-bloat-control/SKILL.md`.
 This skill runs the gate. Bloat control decides reuse, abstraction, deletion, and cleanup scope.
 
+For architecture direction, use `skills/architecture-boundaries/SKILL.md`.
+This skill runs the boundary check. Architecture boundaries decides ownership, public entry points, and dependency direction.
+
 For test strength, use `skills/test-quality-gate/SKILL.md`.
 This skill runs tests and coverage. Test quality gate judges whether tests actually catch bugs.
 
@@ -43,6 +46,7 @@ Build command:
 Dead code command:
 Duplication command:
 Diff bloat command:
+Architecture boundary command:
 Test weakening command:
 Existing quality tools:
 Missing quality tools:
@@ -66,6 +70,8 @@ Source lines:
 Duplicated lines percent:
 Unused files, exports, dependencies:
 Complexity hotspots:
+Architecture violations by rule:
+Cycle count:
 New findings from this change:
 Old findings:
 Baseline file or debt ledger entry:
@@ -98,6 +104,7 @@ Engineering OS gates:
 ```bash
 python3 gates/check_diff_bloat.py --project . --mode warn
 python3 gates/check_diff_bloat.py --project . --mode block --max-files 20 --max-added 1000 --max-net 800
+python3 gates/check_architecture_boundaries.py --project . --require-config
 python3 gates/check_test_weakening.py .
 ```
 
@@ -148,6 +155,7 @@ Quality must not go down:
 - Diff over budget: split or file-by-file justification
 - Bundle size and performance budget: must not regress without approval
 - Architecture violations: must not increase
+- New cycles: zero
 
 For new projects, start strict. For existing projects, lock baseline and improve in waves.
 
@@ -163,6 +171,7 @@ After counts:
 Reuse searched:
 Simplify pass result:
 Diff files, added lines, net lines:
+Architecture boundary result:
 Test quality result:
 New findings fixed:
 Baseline debt recorded:
@@ -230,11 +239,13 @@ Use one tool per job. Do not install every tool.
 - Keep config small and explain every non-default rule.
 - Add pre-commit only for fast checks. Full gate runs in CI.
 - Set bloat ratchet on day one: reuse, abstraction admission, diff budget, unused and duplication checks.
+- Set architecture ratchet on day one: public entry points, cycle rule, client and server rule, shared direction rule.
 - Set test quality ratchet on day one: FAIL_TO_PASS, PASS_TO_PASS, changed-line coverage, test weakening gate.
 
 ## Setup Rules for Existing Projects
 
 - Audit first. Baseline counts before config changes.
+- Baseline architecture violations before turning boundary gate to block mode.
 - Do not reformat whole repo in a feature branch.
 - Turn on rules in waves: security and correctness first, style later.
 - Use changed-files mode when whole-repo gate is red from old debt.
@@ -259,6 +270,7 @@ Use one tool per job. Do not install every tool.
 - New findings fixed or approved as debt
 - Baseline did not regress
 - Reuse and simplify evidence recorded
+- Architecture boundary evidence recorded
 - Test quality evidence recorded
 - Evidence pack updated
 - Residual risks named

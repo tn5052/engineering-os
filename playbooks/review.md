@@ -16,6 +16,7 @@
 12. Evidence
 
 Use `skills/code-bloat-control/SKILL.md` for scope and bloat checks.
+Use `skills/architecture-boundaries/SKILL.md` for deep imports, cycles, layer direction, shared ownership, public entry points, and client and server boundary checks.
 Use `skills/test-quality-gate/SKILL.md` for assertion strength, behavior cases, coverage on changed logic, flaky handling, and test weakening checks.
 
 ## Rules
@@ -31,6 +32,11 @@ Use `skills/test-quality-gate/SKILL.md` for assertion strength, behavior cases, 
 - Check one-use abstraction, wrapper layers, and speculative config or flags.
 - Check defensive guards and silent fallbacks.
 - Check dead code added and old code left behind.
+- Check deep imports into another feature internals.
+- Check new cycles and wrong dependency direction.
+- Check client code importing database, secret, or server-only code.
+- Check shared code owner and public entry point.
+- Check boundary exceptions have reason, owner, and expiry.
 - Check dependency changes.
 - Check migration safety.
 - Check permission and money logic on server.
@@ -45,6 +51,16 @@ Use `skills/test-quality-gate/SKILL.md` for assertion strength, behavior cases, 
 - Which file changed without need?
 - Did old code get wrapped instead of deleted?
 - Did new export, flag, config, or dependency appear without owner?
+
+## Architecture Review Questions
+
+- Does cross-feature code use public entry point only?
+- Did a new cycle appear?
+- Does shared code import feature code?
+- Does client code import server-only code?
+- Is business logic in UI or route handler?
+- Did baseline increase or exception appear without reason, owner, and expiry?
+- Did boundary change without decision record?
 
 ## Test Review Questions
 
@@ -61,6 +77,7 @@ Use `skills/test-quality-gate/SKILL.md` for assertion strength, behavior cases, 
 Verdict: approve / request changes / blocked
 Blocking findings:
 Bloat findings:
+Architecture findings:
 Test findings:
 Suggestions:
 Tests checked:

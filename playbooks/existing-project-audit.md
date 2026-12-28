@@ -8,6 +8,7 @@ User has an existing project and asks for audit, review, health check, security 
 
 Read-only audit. Do not change app code.
 For code bloat lane, use `skills/code-bloat-control/SKILL.md` in Audit mode.
+For architecture lane, use `skills/architecture-boundaries/SKILL.md` in Audit mode.
 
 ## Steps
 
@@ -52,6 +53,8 @@ Measure current state before fixes:
 - Largest files and functions
 - Git churn hotspots
 - Stale flags, config residue, legacy paths
+- Architecture boundary violations by rule
+- Circular dependency count
 
 Lines and tokens are size signals, not quality scores. Classify waste by bloat type.
 
@@ -60,6 +63,10 @@ Lines and tokens are size signals, not quality scores. Classify waste by bloat t
 - Entry points
 - Data flow
 - Module boundaries
+- Ownership map
+- Public entry points
+- Client and server boundary
+- Shared code owner and direction
 - Circular dependencies
 - Duplicate implementations
 - One-use abstraction and wrapper layers
@@ -74,6 +81,7 @@ Lines and tokens are size signals, not quality scores. Classify waste by bloat t
 - Backend
 - Frontend
 - Code quality
+- Architecture boundaries: deep imports, cycles, layer direction, shared dumping ground, client importing server-only code
 - Code bloat: dead code, duplication, reuse failure, speculative abstraction, defensive bloat, legacy residue
 - Dependencies
 - Testing
@@ -95,6 +103,7 @@ Report must state:
 - Confidence
 
 For bloat lane, state entry point confidence, runtime evidence, and public contract confidence.
+For architecture lane, state intended architecture confidence, tool used, baseline location, and cycle check status.
 
 ### B6 Findings
 
@@ -136,5 +145,6 @@ Cleanup batches follow `playbooks/code-cleanup.md` after user approves scope.
 - Findings validate
 - Debt ledger exists
 - Bloat candidate ledger exists when bloat lane was in scope
+- Architecture baseline exists when architecture lane was in scope
 - Remediation waves exist
 - App code was not changed in audit mode

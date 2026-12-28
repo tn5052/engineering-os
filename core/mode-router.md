@@ -21,6 +21,8 @@ Load code bloat skill in Write mode when cleanup is not the main task but code w
 
 Test quality gate also applies inside feature, bug fix, review, remediation, and release work when logic changes or tests are written.
 
+Architecture boundaries also applies inside feature, bug fix, review, remediation, existing audit, and new project work when imports cross features or layers, shared code changes, code moves, or client and server boundary is touched.
+
 ## Step 2: Risk Class
 
 | Risk | Signals | Process |
@@ -40,6 +42,7 @@ Load only needed skills.
 | Plan before code | `skills/think-before-code/SKILL.md` |
 | Minimal code, reuse, dead code, duplication, cleanup | `skills/code-bloat-control/SKILL.md` |
 | Quality gate and ratchet | `skills/code-quality-gate/SKILL.md` |
+| Architecture boundaries, coupling, cycles, public entry points | `skills/architecture-boundaries/SKILL.md` |
 | Test strength, assertion quality, mutation, flaky tests | `skills/test-quality-gate/SKILL.md` |
 | Debug failure | `skills/debugging-root-cause/SKILL.md` |
 | Legacy behavior lock | `skills/characterization-testing/SKILL.md` |
@@ -51,11 +54,13 @@ Load only needed skills.
 Default skill loading:
 
 - Feature or bug fix: think-before-code plus code-bloat-control Write mode.
+- Cross-feature import, shared module, code move, or client and server change: add architecture-boundaries Change mode.
 - Logic change or test writing: add test-quality-gate.
 - Commerce, billing, booking, or wallet logic: add logic-test-pack.
-- Existing audit: existing-project-audit plus code-bloat-control Audit mode for bloat lane.
+- New project: architecture-boundaries Setup mode before folder structure hardens.
+- Existing audit: existing-project-audit plus code-bloat-control Audit mode for bloat lane and architecture-boundaries Audit mode for coupling lane.
 - Cleanup: code-bloat-control Cleanup mode plus characterization-testing when behavior is risky.
-- Review: code-bloat-control simplify and scope checks, plus test-quality-gate assertion and weakening checks.
+- Review: code-bloat-control simplify and scope checks, architecture-boundaries boundary checks, plus test-quality-gate assertion and weakening checks.
 - Dependency add or remove: dependency-guard plus code-bloat-control dependency check.
 
 ## Step 4: Stop Conditions
@@ -71,6 +76,8 @@ Stop and ask for approval when:
 - Public API, route, config, flag, or contract removal is proposed
 - Cleanup scope expands beyond approved batch
 - Tests must be weakened
+- Architecture boundary changes on purpose without decision record
+- Boundary baseline must increase or silent exception is needed
 - Evidence cannot be produced
 
 ## Output of Routing

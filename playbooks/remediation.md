@@ -5,6 +5,7 @@
 User wants audit findings fixed in an existing project.
 
 For bloat findings, also use `playbooks/code-cleanup.md` and `skills/code-bloat-control/SKILL.md`.
+For architecture findings, also use `skills/architecture-boundaries/SKILL.md` in Change mode.
 
 ## Rules
 
@@ -13,6 +14,8 @@ For bloat findings, also use `playbooks/code-cleanup.md` and `skills/code-bloat-
 - Characterization test before legacy refactor.
 - Cleanup batch means one bloat class and one rollback unit.
 - Every deletion needs evidence and protected surface check.
+- New boundary violations block merge. Old violations stay in baseline until their wave.
+- Boundary change on purpose needs decision record.
 - Re-audit after fix.
 - Update debt ledger and bloat ledger.
 - Red-risk fixes need approval.
@@ -52,6 +55,7 @@ Rewrite is a separate decision, not a wave shortcut.
 
 Old debt may remain in baseline. New debt blocks merge. Every fix should lower baseline or explain why it cannot.
 New unused files or exports, new duplication, new speculative abstraction, and new flags without owner or expiry block merge.
+New architecture boundary violations and new cycles block merge. Boundary baseline must not increase.
 
 ## Done Proof
 
