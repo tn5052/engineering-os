@@ -4,13 +4,17 @@
 
 User wants audit findings fixed in an existing project.
 
+For bloat findings, also use `playbooks/code-cleanup.md` and `skills/code-bloat-control/SKILL.md`.
+
 ## Rules
 
 - One finding, one small slice.
 - Do not mix unrelated fixes.
 - Characterization test before legacy refactor.
+- Cleanup batch means one bloat class and one rollback unit.
+- Every deletion needs evidence and protected surface check.
 - Re-audit after fix.
-- Update debt ledger.
+- Update debt ledger and bloat ledger.
 - Red-risk fixes need approval.
 
 ## Fix Loop
@@ -21,6 +25,7 @@ Finding select
 -> Failing test
 -> Root cause confirm
 -> Small fix
+-> Simplify pass
 -> Targeted verification
 -> Related flow verification
 -> Independent review
@@ -37,12 +42,16 @@ Finding select
 | 1 | Build, critical tests, CI, backups, rollback |
 | 2 | Payment, auth, order, permissions |
 | 3 | Errors, jobs, retries, performance, observability |
-| 4 | Duplication, dead code, types, boundaries |
+| 4 | Duplication, dead code, types, boundaries, stale flags, config residue |
 | 5 | Framework or architecture modernization |
+
+Wave 4 cleanup order: unused imports and files, duplicates, one-use abstraction, wrappers, extra guards, stale flags and legacy paths, dependencies, hotspot split.
+Rewrite is a separate decision, not a wave shortcut.
 
 ## Ratchet Rule
 
 Old debt may remain in baseline. New debt blocks merge. Every fix should lower baseline or explain why it cannot.
+New unused files or exports, new duplication, new speculative abstraction, and new flags without owner or expiry block merge.
 
 ## Done Proof
 
@@ -50,4 +59,5 @@ Old debt may remain in baseline. New debt blocks merge. Every fix should lower b
 - Required test passes
 - Related flows pass
 - Re-audit confirms fix
+- Baseline improved or exception approved
 - Evidence pack validates

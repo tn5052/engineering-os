@@ -31,19 +31,27 @@ If a rule is mandatory, encode it in a script, hook, CI check, type, lint rule, 
 ## 8. Subtract Before Add
 
 Before adding abstraction, look for dead code, duplicate helpers, unused dependencies, and unnecessary layers.
+Search for reuse before writing new code.
+Delete waste only with evidence. Public API and framework entry points are protected until proven dead.
 
-## 9. Encode Lessons in Structure
+## 9. Minimum Necessary Complexity
+
+Goal is not minimum lines. Goal is the smallest clear code that safely expresses required behavior.
+No speculative abstraction, wrapper layer, config, flag, fallback, or dependency without admission evidence.
+Every diff gets a simplify pass before done.
+
+## 10. Encode Lessons in Structure
 
 Repeated mistakes become tests, lint rules, schemas, gates, or templates. They do not stay as chat memory.
 
-## 10. Least Privilege
+## 11. Least Privilege
 
 Agents, MCP tools, scripts, and CI jobs get minimum access. Production write access is never default.
 
-## 11. Reversible Change
+## 12. Reversible Change
 
 Risky changes need rollback, feature flag, backup, migration recovery, or a clear stop point.
 
-## 12. Coverage Honesty
+## 13. Coverage Honesty
 
 Every audit states what was checked, what was not checked, and where confidence is low.

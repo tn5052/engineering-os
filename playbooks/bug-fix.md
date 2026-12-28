@@ -7,17 +7,24 @@
 3. Find smallest failing case.
 4. Trace data flow.
 5. Confirm root cause.
-6. Write failing test.
-7. Fix root cause.
-8. Run targeted test.
-9. Run related flow tests.
-10. Review blast radius.
-11. Evidence pack.
+6. Search for existing fix pattern or helper before adding code.
+7. Write failing test.
+8. Fix root cause with smallest diff.
+9. Run simplify pass on diff.
+10. Run targeted test.
+11. Run related flow tests.
+12. Review blast radius.
+13. Evidence pack.
+
+Use `skills/code-bloat-control/SKILL.md` in Write mode.
 
 ## Rules
 
 - Do not guess-fix.
 - Do not weaken tests.
+- Do not add fallback that hides the bug.
+- Do not wrap obsolete code in a guard instead of recording deletion candidate.
+- No unrelated refactor, docs, or cleanup inside bug fix diff.
 - If bug cannot reproduce, report evidence and missing data.
 - If fix touches red-risk area, use red-risk process.
 
@@ -25,5 +32,7 @@
 
 - Bug reproduced before fix
 - Test fails before fix and passes after fix
+- Diff is minimal or extra files are justified
+- Simplify pass recorded
 - Related flows still pass
 - Residual risks recorded

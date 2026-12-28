@@ -19,6 +19,13 @@ Use `core/mode-router.md` for routing.
 - Audit mode is read-only unless the user explicitly asks for fixes.
 - Do not claim done without evidence.
 - Do not weaken, delete, skip, or rewrite tests to make a failing change pass.
+- Search for reuse before creating a helper, component, hook, service, type, or abstraction.
+- Goal is minimum necessary complexity, not minimum lines.
+- No speculative abstraction, wrapper layer, config, flag, or dependency without admission evidence.
+- No unrequested refactor, docs, cleanup, or scope expansion inside a feature or bug fix.
+- Every deletion needs evidence. Public API and framework entry points are protected until proven dead.
+- Cleanup happens in small batches by bloat class, separate from behavior change when risk is yellow or red.
+- Run a simplify pass on the diff before done.
 - Do not add dependencies without dependency guard review.
 - Do not touch auth, payment, permissions, database migrations, or production config without red-risk process.
 - Do not do a big-bang rewrite unless the user explicitly approves it after audit.
@@ -36,6 +43,7 @@ Intake
 -> Plan
 -> Approval gate if needed
 -> Build or fix slice
+-> Simplify pass
 -> Verify real artifact
 -> Independent review
 -> Evidence pack
@@ -72,6 +80,8 @@ Default audit output must include:
 - Findings with evidence and confidence
 - Debt ledger
 - Remediation waves
+
+Code bloat audit also needs baseline metrics and candidate ledger from `templates/code-bloat-ledger.md`.
 
 Never claim a project is fully secure. State what was checked and what was not checked.
 

@@ -2,11 +2,12 @@
 
 ## Trigger
 
-User has an existing project and asks for audit, review, health check, security check, quality check, or fixing plan.
+User has an existing project and asks for audit, review, health check, security check, quality check, code bloat check, or fixing plan.
 
 ## Default Mode
 
 Read-only audit. Do not change app code.
+For code bloat lane, use `skills/code-bloat-control/SKILL.md` in Audit mode.
 
 ## Steps
 
@@ -31,6 +32,7 @@ Read-only audit. Do not change app code.
 - Payment and sensitive flows
 - Tests, CI, deployment
 - Documentation
+- Protected surface: public exports, routes, CLI, jobs, webhooks, config, flags, framework entry files
 
 ### B2 Baseline
 
@@ -43,7 +45,15 @@ Measure current state before fixes:
 - Dependency risks
 - Secret risks
 - Performance signals
-- Duplicate and dead code signals
+- Source files, lines, and tokens if measured
+- Duplicated lines percent
+- Unused files, exports, dependencies
+- Complexity hotspots
+- Largest files and functions
+- Git churn hotspots
+- Stale flags, config residue, legacy paths
+
+Lines and tokens are size signals, not quality scores. Classify waste by bloat type.
 
 ### B3 Architecture Recovery
 
@@ -52,6 +62,7 @@ Measure current state before fixes:
 - Module boundaries
 - Circular dependencies
 - Duplicate implementations
+- One-use abstraction and wrapper layers
 - Risk hotspots
 - Docs drift
 
@@ -63,6 +74,7 @@ Measure current state before fixes:
 - Backend
 - Frontend
 - Code quality
+- Code bloat: dead code, duplication, reuse failure, speculative abstraction, defensive bloat, legacy residue
 - Dependencies
 - Testing
 - DevOps
@@ -82,6 +94,8 @@ Report must state:
 - Blind spots
 - Confidence
 
+For bloat lane, state entry point confidence, runtime evidence, and public contract confidence.
+
 ### B6 Findings
 
 Every finding needs:
@@ -100,14 +114,19 @@ Every finding needs:
 - Approval needed
 - Status
 
+Bloat candidates also go in `templates/code-bloat-ledger.md` with type, value, risk, proof needed, and decision.
+Tool output alone is not proof. Low confidence means probe or keep, not delete.
+
 ### B7 Remediation Waves
 
 - Wave 0: Stop bleeding
 - Wave 1: Safety net
 - Wave 2: Critical logic
 - Wave 3: Reliability
-- Wave 4: Debt reduction
+- Wave 4: Debt reduction, including code cleanup batches
 - Wave 5: Modernization
+
+Cleanup batches follow `playbooks/code-cleanup.md` after user approves scope.
 
 ## Done Proof
 
@@ -116,5 +135,6 @@ Every finding needs:
 - Coverage ledger exists
 - Findings validate
 - Debt ledger exists
+- Bloat candidate ledger exists when bloat lane was in scope
 - Remediation waves exist
 - App code was not changed in audit mode

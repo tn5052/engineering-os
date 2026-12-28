@@ -17,6 +17,8 @@
 - Build
 - Migration status
 - Worker start
+- Dead code
+- Duplication
 
 ## Verification
 
@@ -28,6 +30,8 @@
 - Rate limit tests
 - Job retry tests
 - Migration dry run
+- Unused routes, jobs, exports, dependencies
+- Duplicate validation and permission logic
 
 ## Common Risks
 
@@ -38,6 +42,9 @@
 - N+1 queries
 - No timeout or retry policy
 - Secrets in logs
+- Route, webhook, job, CLI, and migration entry points flagged as unused
+- Dead config key, permission, table column, or queue handler
+- Old and new API path both live after migration
 
 ## Rules
 
@@ -46,3 +53,5 @@
 - Make payment, order, refund, and webhook handling idempotent.
 - Log structured errors without secrets.
 - Migrations need recovery path.
+- Business rule, validation, and permission duplication is a blocker.
+- Route, job, webhook, CLI, and migration files are protected entry points in dead code audit.

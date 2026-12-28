@@ -1,6 +1,6 @@
 ---
 name: mode-router
-description: Route any software task to the correct Engineering OS playbook, risk class, skills, agents, approvals, and evidence before code is touched. Use at the start of new project, existing project audit, feature, bug fix, review, remediation, or release work.
+description: Route any software task to the correct Engineering OS playbook, risk class, skills, agents, approvals, and evidence before code is touched. Use at the start of new project, existing project audit, feature, bug fix, code cleanup, review, remediation, or release work.
 ---
 
 # Mode Router
@@ -21,3 +21,5 @@ Stop conditions:
 ```
 
 Do not load every skill. Load the smallest useful set.
+Feature and bug fix load code-bloat-control in Write mode.
+Cleanup, dead code, duplication, simplify, and rewrite decision route to `playbooks/code-cleanup.md`.
