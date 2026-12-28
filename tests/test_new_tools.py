@@ -73,6 +73,19 @@ class NewToolTests(unittest.TestCase):
             install_adapter.install(toolkit, project, "codex", force=True)
             self.assertTrue(install_adapter.check(project)["ok"])
 
+    def test_freebuff_adapter_and_simple_cli(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            project = Path(tmp) / "project"
+            project.mkdir()
+            self.assertEqual(install_adapter.main(["freebuff", "--project", str(project)]), 0)
+            self.assertTrue((project / "AGENTS.md").exists())
+            self.assertTrue((project / ".agents" / "skills" / "mode-router" / "SKILL.md").exists())
+            self.assertIn("/skill:mode-router", (project / "AGENTS.md").read_text(encoding="utf-8"))
+            manifest = json.loads((project / ".engineering-os" / "adapter-manifest.json").read_text(encoding="utf-8"))
+            self.assertEqual(manifest["agent"], "freebuff")
+            self.assertEqual(manifest["pointer"], "AGENTS.md")
+            self.assertEqual(install_adapter.main(["check", "--project", str(project)]), 0)
+
     def test_cursor_pointer_frontmatter(self):
         with tempfile.TemporaryDirectory() as tmp:
             base = Path(tmp)

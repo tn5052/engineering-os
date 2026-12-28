@@ -117,3 +117,14 @@ Never claim a project is fully secure. State what was checked and what was not c
 - Use bullets or tables.
 - Show proof, not only opinion.
 - If blocked, state the exact blocker and the safest next step.
+
+<!-- engineering-os:start -->
+# Engineering OS
+
+Before editing, classify: new or existing project, green/yellow/red risk, playbook, evidence required.
+Existing project means audit before change. Audit mode is read-only unless fixes are requested.
+Do not claim done without evidence. Do not weaken tests. Search reuse before creating new code.
+Load only needed skills from `.agents/skills`.
+Core rule: AI proposes, tools measure, gates decide, evidence proves, human approves risk.
+Freebuff: skills load as /skill:<name>, example /skill:mode-router.
+<!-- engineering-os:end -->

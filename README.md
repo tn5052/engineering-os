@@ -15,6 +15,30 @@ It also controls database and API risk: server-owned money and permission, objec
 It also controls test quality: green tests are not proof, tests must fail when behavior breaks.
 It also controls token cost: smallest useful context, skill budget, model routing, summary before raw logs.
 
+## Add To Your Project
+
+Only 3 steps. Full guide: `docs/quick-start.md`.
+
+```bash
+cd /path/to/your/project
+python3 "/path/to/engineering-os/tools/install_adapter.py" freebuff
+```
+
+Change `freebuff` to your agent: `codex`, `claude`, `cursor`, `antigravity`, `copilot`, `opencode`, or `generic`.
+
+Then open the agent in your project and paste:
+
+```text
+Use Engineering OS. First route this task: new or existing, risk, playbook, skills, gates, evidence.
+If existing project, audit read-only first. Do not change code yet.
+```
+
+Check install later, from your project folder:
+
+```bash
+python3 "/path/to/engineering-os/tools/install_adapter.py" check
+```
+
 ## Core Rule
 
 ```text
@@ -59,7 +83,7 @@ Human approves risk.
 | `tools/` | Stdlib-only CLI, fixture checker, agent eval, adapter installer, registry updater |
 | `evals/` | Fixtures, skill evals, real agent runs |
 | `third-party/` | Registry, proposals, audits, contribution loop |
-| `docs/` | Master plan, how to use, research |
+| `docs/` | Quick start, master plan, how to use, research |
 | `provenance/` | Source and license tracking |
 
 ## Quick Start
@@ -90,11 +114,12 @@ Create read-only audit inventory:
 python3 tools/os.py audit --project /path/to/project --out /path/to/project/.engineering-os/audit
 ```
 
-Install adapter into a project:
+Install adapter into a project, simple way:
 
 ```bash
-python3 tools/install_adapter.py --toolkit . --project /path/to/project --agent codex
-python3 tools/install_adapter.py --project /path/to/project --check
+cd /path/to/your/project
+python3 "/path/to/engineering-os/tools/install_adapter.py" freebuff
+python3 "/path/to/engineering-os/tools/install_adapter.py" check
 ```
 
 Run common gates:
@@ -140,16 +165,15 @@ Implemented:
 - Gates: diff bloat, scope, secrets, test weakening, architecture boundaries, performance budget, duplication, unused exports, debt ratchet, migration safety, dependency change, token budget
 - Eval fixtures: broken checkout, vulnerable API, messy legacy, docs drift, bloated AI, weak tests, coupled commerce, slow inaccessible commerce, clean control
 - Fixture validator and agent eval prompt, score, summary tools
-- Adapter installer for Antigravity, Claude Code, Codex, Cursor, Copilot, OpenCode, generic, with drift check
+- Skill trigger eval matrix for every core skill
+- Adapter installer for Freebuff, Antigravity, Claude Code, Codex, Cursor, Copilot, OpenCode, generic, with simple one-command install and drift check
 - Third-party audits for Anthropic skills, Superpowers, Vercel React best practices, Context7, Cloudflare security audit, Cursor pstack
 - Registry updater for audit decisions
 - Evidence pack CLI, audit inventory CLI, toolkit validator, extended toolkit checker
+- CI workflow template for validate, fixtures, tests, secret gate, token budget, adapter drift sample
 - Unit tests for CLI, old gates, new gates, and new tools
 
 Pending proof:
 
-1. Run registry update, extended validation, fixture validation, and unit tests on local machine.
-2. Run real agent evals and record scores in `evals/agent-runs/`.
-3. Pin exact version or commit for any third-party item before `approved-optional`.
-4. Add CI workflow for validate, fixtures, tests, secret gate, and adapter drift sample.
-5. Expand skill trigger evals for every core skill.
+1. Run real agent evals and record scores in `evals/agent-runs/`.
+2. Pin exact version or commit for any third-party item before `approved-optional`.

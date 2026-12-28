@@ -4,23 +4,38 @@ Engineering OS has one core. Agent-specific files are installed from core skills
 
 Last checked: 2026-12-28. Verify paths again before adding a new agent target, because agent tools change fast.
 
-## Install
+## Install: Simple Way
 
-Use `tools/install_adapter.py`:
+Go to your project folder, then run one command with your agent name:
 
 ```bash
-python3 tools/install_adapter.py --toolkit . --project /path/to/project --agent codex
-python3 tools/install_adapter.py --toolkit . --project /path/to/project --agent claude
-python3 tools/install_adapter.py --toolkit . --project /path/to/project --agent cursor
-python3 tools/install_adapter.py --toolkit . --project /path/to/project --agent antigravity
-python3 tools/install_adapter.py --toolkit . --project /path/to/project --agent copilot
-python3 tools/install_adapter.py --toolkit . --project /path/to/project --agent opencode
-python3 tools/install_adapter.py --toolkit . --project /path/to/project --agent generic
+cd /path/to/your/project
+python3 "/path/to/engineering-os/tools/install_adapter.py" freebuff
 ```
 
-Check drift:
+Change `freebuff` to `codex`, `claude`, `cursor`, `antigravity`, `copilot`, `opencode`, or `generic`.
+
+Check drift later, from your project folder:
 
 ```bash
+python3 "/path/to/engineering-os/tools/install_adapter.py" check
+```
+
+List agents:
+
+```bash
+python3 "/path/to/engineering-os/tools/install_adapter.py" list
+```
+
+Full simple guide: `docs/quick-start.md`.
+
+## Install: Old Flag Way
+
+Still supported for scripts and CI:
+
+```bash
+python3 tools/install_adapter.py --toolkit . --project /path/to/project --agent freebuff
+python3 tools/install_adapter.py --toolkit . --project /path/to/project --agent codex
 python3 tools/install_adapter.py --project /path/to/project --check
 ```
 
@@ -32,6 +47,7 @@ Installer behavior:
 - Refuses to overwrite changed skill file unless `--force` is used after drift review.
 - Cursor pointer gets `alwaysApply: true` frontmatter when file is created by installer.
 - Existing pointer file without marker gets block appended, except Cursor rule file needs `--force` to append.
+- Toolkit path auto-detects from script location. Project path defaults to current folder.
 
 ## Support Tiers
 
@@ -45,6 +61,7 @@ Installer behavior:
 
 | Agent | Installer key | Instructions | Skills |
 | --- | --- | --- | --- |
+| Freebuff | `freebuff` | `AGENTS.md` pointer block | `.agents/skills/<name>/SKILL.md`, loaded as `/skill:<name>` |
 | Google Antigravity | `antigravity` | `.agents/rules/engineering-os.md` | `.agents/skills/<name>/SKILL.md` |
 | Claude Code | `claude` | `CLAUDE.md` pointer block | `.claude/skills/<name>/SKILL.md` |
 | Codex | `codex` | `AGENTS.md` pointer block | `.agents/skills/<name>/SKILL.md` |
@@ -52,6 +69,13 @@ Installer behavior:
 | GitHub Copilot | `copilot` | `.github/muse-instructions.md` pointer block | `.github/skills/<name>/SKILL.md` |
 | OpenCode | `opencode` | `AGENTS.md` pointer block | `.opencode/skills/<name>/SKILL.md` |
 | Generic | `generic` | `ENGINEERING_OS.md` | `.engineering-os/skills/<name>/SKILL.md` |
+
+Freebuff notes:
+
+- Project instructions: `AGENTS.md` in project root, read at chat start. `CLAUDE.md` is fallback.
+- Project skills: `.agents/skills/<name>/SKILL.md`, shown as `/skill:<name>`.
+- Global instructions file `~/.AGENTS.md` is not touched by installer.
+- MCP config `.agents/mcp.json` is not created by installer.
 
 Other agents can use generic install or shared `.agents/skills/` when supported:
 

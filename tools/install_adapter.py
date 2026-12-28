@@ -1,5 +1,16 @@
 #!/usr/bin/env python3
-"""Install Engineering OS skills into an agent-specific project layout."""
+"""Install Engineering OS skills into an agent-specific project layout.
+
+Simple use, from inside your project folder:
+
+    python3 /path/to/engineering-os/tools/install_adapter.py freebuff
+    python3 /path/to/engineering-os/tools/install_adapter.py check
+    python3 /path/to/engineering-os/tools/install_adapter.py list
+
+Old flag style still works:
+
+    python3 tools/install_adapter.py --toolkit . --project /path/to/project --agent codex
+"""
 
 import argparse
 import hashlib
@@ -17,9 +28,18 @@ AGENTS = {
     "codex": {"skills": ".agents/skills", "pointer": "AGENTS.md"},
     "copilot": {"skills": ".github/skills", "pointer": ".github/muse-instructions.md"},
     "cursor": {"skills": ".cursor/skills", "pointer": ".cursor/rules/engineering-os.mdc"},
+    "freebuff": {"skills": ".agents/skills", "pointer": "AGENTS.md"},
     "generic": {"skills": ".engineering-os/skills", "pointer": "ENGINEERING_OS.md"},
     "opencode": {"skills": ".opencode/skills", "pointer": "AGENTS.md"},
 }
+
+AGENT_NOTES = {
+    "freebuff": "Freebuff: skills load as /skill:<name>, example /skill:mode-router.",
+}
+
+
+def default_toolkit():
+    return Path(__file__).resolve().parents[1]
 
 
 def sha256(path):
@@ -30,7 +50,7 @@ def pointer_text(agent, skill_dir):
     prefix = ""
     if agent == "cursor":
         prefix = "---\nalwaysApply: true\n---\n\n"
-    return prefix + "\n".join([
+    lines = [
         MARKER,
         "# Engineering OS",
         "",
@@ -39,9 +59,11 @@ def pointer_text(agent, skill_dir):
         "Do not claim done without evidence. Do not weaken tests. Search reuse before creating new code.",
         f"Load only needed skills from `{skill_dir}`.",
         "Core rule: AI proposes, tools measure, gates decide, evidence proves, human approves risk.",
-        END_MARKER,
-        "",
-    ])
+    ]
+    if agent in AGENT_NOTES:
+        lines.append(AGENT_NOTES[agent])
+    lines.extend([END_MARKER, ""])
+    return prefix + "\n".join(lines)
 
 
 def write_pointer(project, agent, skill_dir, force=False):
@@ -69,9 +91,15 @@ def write_pointer(project, agent, skill_dir, force=False):
 
 
 def install(toolkit, project, agent, force=False):
+    toolkit = Path(toolkit)
+    project = Path(project)
     skills_src = toolkit / "skills"
     if not skills_src.exists():
-        raise SystemExit(f"Missing skills folder: {skills_src}")
+        raise SystemExit(
+            f"Missing skills folder: {skills_src}\n"
+            "Run this script from the engineering-os repo, or pass --toolkit /path/to/engineering-os."
+        )
+    project.mkdir(parents=True, exist_ok=True)
     skill_dir = AGENTS[agent]["skills"]
     files = []
     errors = []
@@ -91,7 +119,7 @@ def install(toolkit, project, agent, force=False):
         raise SystemExit("\n".join(errors) + "\nUse --force only after reviewing drift.")
     pointer = write_pointer(project, agent, skill_dir, force=force)
     files.append({"path": pointer, "sha256": sha256(project / pointer), "source": "generated-pointer"})
-    manifest = {"agent": agent, "skill_dir": skill_dir, "files": files}
+    manifest = {"agent": agent, "skill_dir": skill_dir, "pointer": pointer, "files": files}
     manifest_path = project / ".engineering-os" / "adapter-manifest.json"
     manifest_path.parent.mkdir(parents=True, exist_ok=True)
     manifest_path.write_text(json.dumps(manifest, indent=2, sort_keys=True) + "\n", encoding="utf-8")
@@ -99,6 +127,7 @@ def install(toolkit, project, agent, force=False):
 
 
 def check(project):
+    project = Path(project)
     manifest_path = project / ".engineering-os" / "adapter-manifest.json"
     if not manifest_path.exists():
         return {"ok": False, "errors": ["missing .engineering-os/adapter-manifest.json"]}
@@ -115,17 +144,40 @@ def check(project):
     return {"ok": not errors, "agent": manifest.get("agent"), "files": len(manifest.get("files", [])), "errors": errors}
 
 
+def print_agents():
+    print("Agents:")
+    for name in sorted(AGENTS):
+        print(f"- {name}: pointer {AGENTS[name]['pointer']}, skills {AGENTS[name]['skills']}")
+
+
 def main(argv=None):
-    parser = argparse.ArgumentParser(description="Install or check Engineering OS adapter.")
-    parser.add_argument("--toolkit", default=".")
-    parser.add_argument("--project", required=True)
-    parser.add_argument("--agent", choices=sorted(AGENTS), default="generic")
+    parser = argparse.ArgumentParser(
+        description="Install or check Engineering OS adapter. Simple use: install_adapter.py freebuff"
+    )
+    parser.add_argument(
+        "target",
+        nargs="?",
+        choices=sorted(AGENTS) + ["check", "list"],
+        help="Agent name to install, or check, or list. Example: freebuff",
+    )
+    parser.add_argument("--toolkit", default=None, help="Engineering OS repo path. Default: auto from this script.")
+    parser.add_argument("--project", default=".", help="Your project folder. Default: current folder.")
+    parser.add_argument("--agent", choices=sorted(AGENTS), default=None, help="Old flag style. Same as target.")
     parser.add_argument("--force", action="store_true")
     parser.add_argument("--check", action="store_true")
+    parser.add_argument("--list-agents", action="store_true")
     parser.add_argument("--json", action="store_true")
     args = parser.parse_args(argv)
-    project = Path(args.project)
-    if args.check:
+
+    if args.list_agents or args.target == "list":
+        print_agents()
+        return 0
+
+    if args.agent and args.target in AGENTS and args.agent != args.target:
+        parser.error(f"target {args.target} and --agent {args.agent} do not match")
+
+    project = Path(args.project).expanduser()
+    if args.check or args.target == "check":
         result = check(project)
         if args.json:
             print(json.dumps(result, indent=2, sort_keys=True))
@@ -136,12 +188,22 @@ def main(argv=None):
             for error in result["errors"]:
                 print("- " + error)
         return 0 if result["ok"] else 1
-    manifest = install(Path(args.toolkit), project, args.agent, force=args.force)
+
+    agent = args.agent or (args.target if args.target in AGENTS else None) or "generic"
+    toolkit = Path(args.toolkit).expanduser() if args.toolkit else default_toolkit()
+    manifest = install(toolkit, project, agent, force=args.force)
     if args.json:
         print(json.dumps(manifest, indent=2, sort_keys=True))
     else:
-        print(f"Installed Engineering OS for {args.agent}: {len(manifest['files'])} files")
+        print(f"Installed Engineering OS for {agent}: {len(manifest['files'])} files")
+        print(f"Pointer: {manifest['pointer']}")
         print(f"Skills: {manifest['skill_dir']}")
+        print("")
+        print(f"Next: open {agent} in this project and paste:")
+        print("Use Engineering OS. First route this task: new or existing, risk, playbook, skills, gates, evidence.")
+        print("If existing project, audit read-only first. Do not change code yet.")
+        print("")
+        print("Check drift later: run this same script with check instead of the agent name.")
     return 0
 
 
