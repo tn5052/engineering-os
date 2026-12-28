@@ -12,11 +12,13 @@
 8. Style and consistency
 9. Documentation
 10. Security
-11. Blast radius
-12. Evidence
+11. Performance and accessibility
+12. Blast radius
+13. Evidence
 
 Use `skills/code-bloat-control/SKILL.md` for scope and bloat checks.
 Use `skills/architecture-boundaries/SKILL.md` for deep imports, cycles, layer direction, shared ownership, public entry points, and client and server boundary checks.
+Use `skills/performance-accessibility-gate/SKILL.md` for budget, bundle, image, script, axe, and keyboard checks on UI diffs.
 Use `skills/test-quality-gate/SKILL.md` for assertion strength, behavior cases, coverage on changed logic, flaky handling, and test weakening checks.
 
 ## Rules
@@ -37,6 +39,9 @@ Use `skills/test-quality-gate/SKILL.md` for assertion strength, behavior cases, 
 - Check client code importing database, secret, or server-only code.
 - Check shared code owner and public entry point.
 - Check boundary exceptions have reason, owner, and expiry.
+- Check bundle growth, image weight, and third-party script owner on UI diffs.
+- Check semantic HTML, labels, focus visibility, and keyboard flow on UI diffs.
+- Check budget loosened silently.
 - Check dependency changes.
 - Check migration safety.
 - Check permission and money logic on server.
@@ -62,6 +67,16 @@ Use `skills/test-quality-gate/SKILL.md` for assertion strength, behavior cases, 
 - Did baseline increase or exception appear without reason, owner, and expiry?
 - Did boundary change without decision record?
 
+## Performance Accessibility Review Questions
+
+- Was performance measured before and after on same route and profile?
+- Did bundle, image, or third-party weight grow without reason or owner?
+- Is hero image sized, compressed, and not lazy loaded?
+- Are button, link, label, and heading semantic?
+- Can critical flow be completed by keyboard only with visible focus?
+- Are new axe critical or serious violations zero?
+- Was budget loosened to make gate pass?
+
 ## Test Review Questions
 
 - Does FAIL_TO_PASS test fail before fix and pass after fix?
@@ -78,6 +93,7 @@ Verdict: approve / request changes / blocked
 Blocking findings:
 Bloat findings:
 Architecture findings:
+Performance accessibility findings:
 Test findings:
 Suggestions:
 Tests checked:

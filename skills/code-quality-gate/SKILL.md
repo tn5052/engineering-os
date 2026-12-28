@@ -13,6 +13,9 @@ This skill runs the gate. Bloat control decides reuse, abstraction, deletion, an
 For architecture direction, use `skills/architecture-boundaries/SKILL.md`.
 This skill runs the boundary check. Architecture boundaries decides ownership, public entry points, and dependency direction.
 
+For performance and accessibility, use `skills/performance-accessibility-gate/SKILL.md`.
+This skill runs the budget check. Performance accessibility gate decides budgets, device profile, and keyboard proof.
+
 For test strength, use `skills/test-quality-gate/SKILL.md`.
 This skill runs tests and coverage. Test quality gate judges whether tests actually catch bugs.
 
@@ -47,6 +50,7 @@ Dead code command:
 Duplication command:
 Diff bloat command:
 Architecture boundary command:
+Performance budget command:
 Test weakening command:
 Existing quality tools:
 Missing quality tools:
@@ -72,6 +76,8 @@ Unused files, exports, dependencies:
 Complexity hotspots:
 Architecture violations by rule:
 Cycle count:
+Performance metrics per critical route:
+Axe violations by impact:
 New findings from this change:
 Old findings:
 Baseline file or debt ledger entry:
@@ -95,7 +101,7 @@ Run in this order:
 10. Diff bloat check: files, added lines, net lines, risky added patterns
 11. Architecture boundary check
 12. Security scan: SAST, secrets, vulnerable dependencies
-13. Accessibility check for UI
+13. Accessibility check for UI: axe plus keyboard on critical flow
 14. Performance and bundle budget for web
 15. Build
 
@@ -105,6 +111,7 @@ Engineering OS gates:
 python3 gates/check_diff_bloat.py --project . --mode warn
 python3 gates/check_diff_bloat.py --project . --mode block --max-files 20 --max-added 1000 --max-net 800
 python3 gates/check_architecture_boundaries.py --project . --require-config
+python3 gates/check_performance_budget.py --project . --require-config
 python3 gates/check_test_weakening.py .
 ```
 
@@ -154,6 +161,8 @@ Quality must not go down:
 - New flag or config key: owner, expiry, deletion plan required
 - Diff over budget: split or file-by-file justification
 - Bundle size and performance budget: must not regress without approval
+- New axe critical or serious violations: zero
+- Keyboard blocker in critical flow: zero
 - Architecture violations: must not increase
 - New cycles: zero
 
@@ -172,6 +181,7 @@ Reuse searched:
 Simplify pass result:
 Diff files, added lines, net lines:
 Architecture boundary result:
+Performance accessibility result:
 Test quality result:
 New findings fixed:
 Baseline debt recorded:
@@ -240,12 +250,14 @@ Use one tool per job. Do not install every tool.
 - Add pre-commit only for fast checks. Full gate runs in CI.
 - Set bloat ratchet on day one: reuse, abstraction admission, diff budget, unused and duplication checks.
 - Set architecture ratchet on day one: public entry points, cycle rule, client and server rule, shared direction rule.
+- Set performance ratchet on day one: critical route budgets, axe check, keyboard check.
 - Set test quality ratchet on day one: FAIL_TO_PASS, PASS_TO_PASS, changed-line coverage, test weakening gate.
 
 ## Setup Rules for Existing Projects
 
 - Audit first. Baseline counts before config changes.
 - Baseline architecture violations before turning boundary gate to block mode.
+- Baseline performance metrics and axe counts before turning budget gate to block mode.
 - Do not reformat whole repo in a feature branch.
 - Turn on rules in waves: security and correctness first, style later.
 - Use changed-files mode when whole-repo gate is red from old debt.
@@ -271,6 +283,7 @@ Use one tool per job. Do not install every tool.
 - Baseline did not regress
 - Reuse and simplify evidence recorded
 - Architecture boundary evidence recorded
+- Performance accessibility evidence recorded for UI change
 - Test quality evidence recorded
 - Evidence pack updated
 - Residual risks named

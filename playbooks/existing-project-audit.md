@@ -2,13 +2,14 @@
 
 ## Trigger
 
-User has an existing project and asks for audit, review, health check, security check, quality check, code bloat check, or fixing plan.
+User has an existing project and asks for audit, review, health check, security check, quality check, code bloat check, performance check, accessibility check, or fixing plan.
 
 ## Default Mode
 
 Read-only audit. Do not change app code.
 For code bloat lane, use `skills/code-bloat-control/SKILL.md` in Audit mode.
 For architecture lane, use `skills/architecture-boundaries/SKILL.md` in Audit mode.
+For performance and accessibility lane, use `skills/performance-accessibility-gate/SKILL.md` in Audit mode.
 
 ## Steps
 
@@ -45,7 +46,10 @@ Measure current state before fixes:
 - Lint errors
 - Dependency risks
 - Secret risks
-- Performance signals
+- Performance signals per critical route: LCP, CLS, TBT or INP proxy
+- Bundle, image, and third-party weight per critical route
+- Axe violations by impact and keyboard blocker check
+- Field data if available, reported separately from lab
 - Source files, lines, and tokens if measured
 - Duplicated lines percent
 - Unused files, exports, dependencies
@@ -82,6 +86,7 @@ Lines and tokens are size signals, not quality scores. Classify waste by bloat t
 - Frontend
 - Code quality
 - Architecture boundaries: deep imports, cycles, layer direction, shared dumping ground, client importing server-only code
+- Performance and accessibility: Core Web Vitals, bundle and image weight, third-party scripts, axe violations, keyboard flow
 - Code bloat: dead code, duplication, reuse failure, speculative abstraction, defensive bloat, legacy residue
 - Dependencies
 - Testing
@@ -104,6 +109,7 @@ Report must state:
 
 For bloat lane, state entry point confidence, runtime evidence, and public contract confidence.
 For architecture lane, state intended architecture confidence, tool used, baseline location, and cycle check status.
+For performance lane, state routes measured, device and network profile, lab or field source, and states tested for accessibility.
 
 ### B6 Findings
 
@@ -146,5 +152,6 @@ Cleanup batches follow `playbooks/code-cleanup.md` after user approves scope.
 - Debt ledger exists
 - Bloat candidate ledger exists when bloat lane was in scope
 - Architecture baseline exists when architecture lane was in scope
+- Performance and accessibility baseline exists when that lane was in scope
 - Remediation waves exist
 - App code was not changed in audit mode

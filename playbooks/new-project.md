@@ -28,15 +28,17 @@ User has an idea, empty repo, or wants a new website, app, API, or tool.
 9. Bootstrap repo, commands, CI, templates, quality gates, and verify recipe.
 10. Set bloat ratchet on day one: reuse rule, abstraction admission, diff budget, duplication and unused checks.
 11. Set architecture boundaries on day one: style decision, public entry points, cycle rule, feature internal rule, client and server rule, shared direction rule.
-12. Build walking skeleton: smallest real end-to-end flow.
-13. Build features in vertical slices.
-14. Run simplify pass on every diff.
-15. Verify each slice with tests and real artifact checks.
-16. Independent review.
-17. Evidence pack.
+12. Set performance and accessibility budgets on day one: critical routes, device and network profile, bundle and image budget, axe and keyboard check.
+13. Build walking skeleton: smallest real end-to-end flow.
+14. Build features in vertical slices.
+15. Run simplify pass on every diff.
+16. Verify each slice with tests and real artifact checks.
+17. Independent review.
+18. Evidence pack.
 
 Use `skills/code-bloat-control/SKILL.md` in Write mode for every slice.
 Use `skills/architecture-boundaries/SKILL.md` in Setup mode before folder structure hardens.
+Use `skills/performance-accessibility-gate/SKILL.md` in Setup mode before design system hardens.
 
 ## Required Artifacts
 
@@ -45,6 +47,7 @@ Use `skills/architecture-boundaries/SKILL.md` in Setup mode before folder struct
 - Architecture context diagram
 - Container diagram
 - Architecture boundary config
+- Performance budget config
 - API contracts
 - Database model
 - Threat model
@@ -59,6 +62,8 @@ Use `skills/architecture-boundaries/SKILL.md` in Setup mode before folder struct
 - No shared Utils dumping ground.
 - Cross-feature code goes through public entry point, not internals.
 - Client code must not import database, secret, or server-only code.
+- Semantic HTML and visible focus are design system rules from day one.
+- No third-party script without owner, purpose, and weight budget.
 - No dependency without dependency guard.
 - No flag or config key without owner and expiry.
 - Reuse design system and project code before creating new component or helper.
@@ -78,5 +83,5 @@ Use `skills/architecture-boundaries/SKILL.md` in Setup mode before folder struct
 - Build passes
 - Tests pass
 - Main flow works in browser or API
-- Quality gate, bloat ratchet, and architecture boundary gate configured
+- Quality gate, bloat ratchet, architecture boundary gate, and performance budget gate configured
 - Evidence pack validates

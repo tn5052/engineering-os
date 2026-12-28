@@ -23,8 +23,10 @@ Stop conditions:
 Do not load every skill. Load the smallest useful set.
 Feature and bug fix load code-bloat-control in Write mode.
 Cross-feature import, shared module, code move, or client and server change also loads architecture-boundaries in Change mode.
-New project loads architecture-boundaries in Setup mode.
-Existing audit loads architecture-boundaries in Audit mode for coupling lane.
+UI, image, font, script, or critical flow change also loads performance-accessibility-gate in Change mode.
+New project loads architecture-boundaries and performance-accessibility-gate in Setup mode.
+Existing audit loads architecture-boundaries in Audit mode for coupling lane and performance-accessibility-gate in Audit mode for speed and accessibility lane.
+Release loads performance-accessibility-gate in Release mode.
 Logic change or test writing also loads test-quality-gate.
 Commerce logic also loads logic-test-pack.
 Cleanup, dead code, duplication, simplify, and rewrite decision route to `playbooks/code-cleanup.md`.

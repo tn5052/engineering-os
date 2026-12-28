@@ -23,6 +23,8 @@ Test quality gate also applies inside feature, bug fix, review, remediation, and
 
 Architecture boundaries also applies inside feature, bug fix, review, remediation, existing audit, and new project work when imports cross features or layers, shared code changes, code moves, or client and server boundary is touched.
 
+Performance accessibility gate also applies inside feature, review, remediation, existing audit, new project, and release work when UI, images, fonts, scripts, or critical flows change, or user reports slow or inaccessible product.
+
 ## Step 2: Risk Class
 
 | Risk | Signals | Process |
@@ -43,6 +45,7 @@ Load only needed skills.
 | Minimal code, reuse, dead code, duplication, cleanup | `skills/code-bloat-control/SKILL.md` |
 | Quality gate and ratchet | `skills/code-quality-gate/SKILL.md` |
 | Architecture boundaries, coupling, cycles, public entry points | `skills/architecture-boundaries/SKILL.md` |
+| Performance budgets, Core Web Vitals, accessibility, keyboard flow | `skills/performance-accessibility-gate/SKILL.md` |
 | Test strength, assertion quality, mutation, flaky tests | `skills/test-quality-gate/SKILL.md` |
 | Debug failure | `skills/debugging-root-cause/SKILL.md` |
 | Legacy behavior lock | `skills/characterization-testing/SKILL.md` |
@@ -55,12 +58,14 @@ Default skill loading:
 
 - Feature or bug fix: think-before-code plus code-bloat-control Write mode.
 - Cross-feature import, shared module, code move, or client and server change: add architecture-boundaries Change mode.
+- UI, image, font, script, or critical flow change: add performance-accessibility-gate Change mode.
 - Logic change or test writing: add test-quality-gate.
 - Commerce, billing, booking, or wallet logic: add logic-test-pack.
-- New project: architecture-boundaries Setup mode before folder structure hardens.
-- Existing audit: existing-project-audit plus code-bloat-control Audit mode for bloat lane and architecture-boundaries Audit mode for coupling lane.
+- New project: architecture-boundaries Setup mode and performance-accessibility-gate Setup mode before structure and design harden.
+- Existing audit: existing-project-audit plus code-bloat-control Audit mode for bloat lane, architecture-boundaries Audit mode for coupling lane, and performance-accessibility-gate Audit mode for speed and accessibility lane.
 - Cleanup: code-bloat-control Cleanup mode plus characterization-testing when behavior is risky.
-- Review: code-bloat-control simplify and scope checks, architecture-boundaries boundary checks, plus test-quality-gate assertion and weakening checks.
+- Review: code-bloat-control simplify and scope checks, architecture-boundaries boundary checks, performance-accessibility-gate budget and keyboard checks for UI diffs, plus test-quality-gate assertion and weakening checks.
+- Release: performance-accessibility-gate Release mode on critical routes.
 - Dependency add or remove: dependency-guard plus code-bloat-control dependency check.
 
 ## Step 4: Stop Conditions
@@ -78,6 +83,8 @@ Stop and ask for approval when:
 - Tests must be weakened
 - Architecture boundary changes on purpose without decision record
 - Boundary baseline must increase or silent exception is needed
+- Performance budget must be loosened or third-party script has no owner
+- Keyboard blocker exists in critical flow at release
 - Evidence cannot be produced
 
 ## Output of Routing
