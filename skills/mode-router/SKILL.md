@@ -22,4 +22,6 @@ Stop conditions:
 
 Do not load every skill. Load the smallest useful set.
 Feature and bug fix load code-bloat-control in Write mode.
+Logic change or test writing also loads test-quality-gate.
+Commerce logic also loads logic-test-pack.
 Cleanup, dead code, duplication, simplify, and rewrite decision route to `playbooks/code-cleanup.md`.

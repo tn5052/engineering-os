@@ -5,6 +5,8 @@ description: Test business logic abuse cases such as tampered price, invalid qua
 
 # Logic Test Pack
 
+Use with `skills/test-quality-gate/SKILL.md` for assertion strength, FAIL_TO_PASS, PASS_TO_PASS, and evidence.
+
 Required cases for commerce-like systems:
 
 - Client lowers price at checkout. Server recalculates price.
@@ -19,3 +21,5 @@ Required cases for commerce-like systems:
 - Stock changes during checkout. Server rule is explicit and tested.
 
 Every case needs server-side enforcement and a test.
+Assertion must check final state or error code, not only response status.
+Evidence must list which cases were run and which were skipped with reason.

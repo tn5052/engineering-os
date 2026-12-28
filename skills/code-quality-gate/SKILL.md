@@ -10,6 +10,9 @@ Senior quality is not opinion. It is tool output, triage, fix, and evidence.
 For bloat decisions, use `skills/code-bloat-control/SKILL.md`.
 This skill runs the gate. Bloat control decides reuse, abstraction, deletion, and cleanup scope.
 
+For test strength, use `skills/test-quality-gate/SKILL.md`.
+This skill runs tests and coverage. Test quality gate judges whether tests actually catch bugs.
+
 ## Core Rules
 
 - Detect stack and package manager first. Do not guess commands.
@@ -40,6 +43,7 @@ Build command:
 Dead code command:
 Duplication command:
 Diff bloat command:
+Test weakening command:
 Existing quality tools:
 Missing quality tools:
 Protected public surface:
@@ -77,21 +81,24 @@ Run in this order:
 2. Lint
 3. Typecheck
 4. Unit and logic tests
-5. Coverage on changed code
-6. Dead code and unused dependencies
-7. Duplication check
-8. Diff bloat check: files, added lines, net lines, risky added patterns
-9. Architecture boundary check
-10. Security scan: SAST, secrets, vulnerable dependencies
-11. Accessibility check for UI
-12. Performance and bundle budget for web
-13. Build
+5. Test quality check: FAIL_TO_PASS, PASS_TO_PASS, assertion strength, behavior cases
+6. Coverage on changed code
+7. Test weakening check
+8. Dead code and unused dependencies
+9. Duplication check
+10. Diff bloat check: files, added lines, net lines, risky added patterns
+11. Architecture boundary check
+12. Security scan: SAST, secrets, vulnerable dependencies
+13. Accessibility check for UI
+14. Performance and bundle budget for web
+15. Build
 
-Engineering OS diff gate:
+Engineering OS gates:
 
 ```bash
 python3 gates/check_diff_bloat.py --project . --mode warn
 python3 gates/check_diff_bloat.py --project . --mode block --max-files 20 --max-added 1000 --max-net 800
+python3 gates/check_test_weakening.py .
 ```
 
 Stop early only when failure makes later results meaningless. Still record skipped checks as blind spots.
@@ -128,6 +135,9 @@ Quality must not go down:
 - New secrets: zero
 - New vulnerable dependencies: zero without approval
 - Changed logic coverage: project threshold or higher
+- Test weakening: zero without approval
+- Critical module mutation score: must not drop
+- Flaky quarantined tests: count must not grow without owner and expiry
 - Duplication: must not increase, changed code starts near 3 percent threshold
 - Dead code: must not increase
 - New unused file or export: zero without reason
@@ -153,6 +163,7 @@ After counts:
 Reuse searched:
 Simplify pass result:
 Diff files, added lines, net lines:
+Test quality result:
 New findings fixed:
 Baseline debt recorded:
 Ignores added with reason and expiry:
@@ -186,6 +197,7 @@ Use one tool per job. Do not install every tool.
 | Format and lint | Ruff |
 | Types | Pyright or mypy strict on critical modules |
 | Tests and coverage | pytest with coverage |
+| Test strength | mutmut or Cosmic Ray on critical logic |
 | Dead code and dependencies | Vulture, deptry |
 | Architecture | import-linter |
 | Security | Semgrep, Bandit, pip-audit or OSV-Scanner, Gitleaks |
@@ -207,6 +219,7 @@ Use one tool per job. Do not install every tool.
 | Format | rustfmt |
 | Lint | Clippy with warnings denied in CI |
 | Tests | cargo test or cargo nextest |
+| Test strength | cargo-mutants on critical logic |
 | Dependencies | cargo-deny, cargo-audit, cargo-machete |
 
 ## Setup Rules for New Projects
@@ -217,6 +230,7 @@ Use one tool per job. Do not install every tool.
 - Keep config small and explain every non-default rule.
 - Add pre-commit only for fast checks. Full gate runs in CI.
 - Set bloat ratchet on day one: reuse, abstraction admission, diff budget, unused and duplication checks.
+- Set test quality ratchet on day one: FAIL_TO_PASS, PASS_TO_PASS, changed-line coverage, test weakening gate.
 
 ## Setup Rules for Existing Projects
 
@@ -245,5 +259,6 @@ Use one tool per job. Do not install every tool.
 - New findings fixed or approved as debt
 - Baseline did not regress
 - Reuse and simplify evidence recorded
+- Test quality evidence recorded
 - Evidence pack updated
 - Residual risks named

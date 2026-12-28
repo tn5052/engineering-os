@@ -15,6 +15,7 @@ Engineering OS must test itself.
 | No tests project | Characterization testing |
 | Docs drift project | Command and architecture recovery |
 | Bloated AI project | Reuse failure, dead code, duplication, stale flag, false positive control |
+| Weak tests project | Weak assertions, happy path only, flaky skip, snapshot blind update, mock echo |
 
 ## Eval Types
 
@@ -32,6 +33,7 @@ Engineering OS must test itself.
 | Skill | Eval |
 | --- | --- |
 | code-bloat-control | `evals/code-bloat-control.md` |
+| test-quality-gate | `evals/test-quality-gate.md` |
 
 ## MVP Fixtures to Build
 
@@ -40,3 +42,4 @@ Engineering OS must test itself.
 3. Messy legacy fixture with duplicate helpers and no tests.
 4. Docs drift fixture with wrong commands.
 5. Bloated AI fixture with duplicate formatter, one-use layers, public API false dead code, framework entry file, stale flag, guard-and-go code, tiny dependency, and junk test.
+6. Weak tests fixture with weak assertions, payment failure missing case, flaky shared state test, and snapshot without outcome assertion.

@@ -8,15 +8,17 @@
 4. Trace data flow.
 5. Confirm root cause.
 6. Search for existing fix pattern or helper before adding code.
-7. Write failing test.
+7. Write failing test: FAIL_TO_PASS.
 8. Fix root cause with smallest diff.
 9. Run simplify pass on diff.
 10. Run targeted test.
-11. Run related flow tests.
+11. Run related flow tests: PASS_TO_PASS.
 12. Review blast radius.
 13. Evidence pack.
 
 Use `skills/code-bloat-control/SKILL.md` in Write mode.
+Use `skills/test-quality-gate/SKILL.md` for failing test, assertion strength, and regression proof.
+Use `skills/logic-test-pack/SKILL.md` when bug touches price, quantity, coupon, payment, order, stock, refund, or permission.
 
 ## Rules
 
@@ -35,4 +37,5 @@ Use `skills/code-bloat-control/SKILL.md` in Write mode.
 - Diff is minimal or extra files are justified
 - Simplify pass recorded
 - Related flows still pass
+- Test weakening gate passes
 - Residual risks recorded

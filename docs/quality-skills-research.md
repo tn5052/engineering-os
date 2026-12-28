@@ -2,7 +2,7 @@
 
 Date: 2026-12-28
 Scope: code-bloat-control, architecture-boundaries, test-quality-gate, performance-accessibility-gate
-Status: code-bloat-control implemented. Dead code and duplication merged into it. Other three remain templates.
+Status: code-bloat-control and test-quality-gate implemented. Dead code and duplication merged into code-bloat-control. Architecture and performance remain templates.
 
 ## Main Finding
 
@@ -105,6 +105,9 @@ Countermeasure:
 - Block test weakening in diff.
 - Require negative and boundary cases for logic, money, auth, state, and data changes.
 
+Implemented as `skills/test-quality-gate/SKILL.md` with eval `evals/test-quality-gate.md` and gate `gates/check_test_weakening.py`.
+Commerce abuse cases stay in `skills/logic-test-pack/SKILL.md` and are referenced, not duplicated.
+
 ### Performance And Accessibility Gate
 
 AI mistakes:
@@ -131,7 +134,7 @@ Countermeasure:
 | --- | --- | --- | --- | --- | --- |
 | code-bloat-control | Very high | AI bloat, copy-paste, stale code, over-engineering | High | Medium | Implemented |
 | architecture-boundaries | Very high | Codebase becomes coupled and hard to change | High for JS/TS, Python, Java, Go | Medium | Build next |
-| test-quality-gate | Very high | False confidence, bugs ship with green tests | High | Medium | Build next |
+| test-quality-gate | Very high | False confidence, bugs ship with green tests | High | Medium | Implemented |
 | performance-accessibility-gate | High for web/mobile | Slow product, excluded users, conversion loss | High | Medium | Build for web projects |
 
 ## Shared Design Pattern

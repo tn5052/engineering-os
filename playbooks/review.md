@@ -16,6 +16,7 @@
 12. Evidence
 
 Use `skills/code-bloat-control/SKILL.md` for scope and bloat checks.
+Use `skills/test-quality-gate/SKILL.md` for assertion strength, behavior cases, coverage on changed logic, flaky handling, and test weakening checks.
 
 ## Rules
 
@@ -23,6 +24,8 @@ Use `skills/code-bloat-control/SKILL.md` for scope and bloat checks.
 - Findings need file evidence.
 - Separate blocking issues from suggestions.
 - Check test weakening.
+- Check weak assertions: defined, truthy, snapshot only, status only.
+- Check missing boundary, negative, permission, duplicate, and rollback cases for logic changes.
 - Check scope creep and unrequested refactor, docs, or cleanup.
 - Check reuse failure and semantic duplication.
 - Check one-use abstraction, wrapper layers, and speculative config or flags.
@@ -43,12 +46,22 @@ Use `skills/code-bloat-control/SKILL.md` for scope and bloat checks.
 - Did old code get wrapped instead of deleted?
 - Did new export, flag, config, or dependency appear without owner?
 
+## Test Review Questions
+
+- Does FAIL_TO_PASS test fail before fix and pass after fix?
+- Are PASS_TO_PASS regression tests still green?
+- Do assertions check value, state, side effect, or user outcome?
+- Are price, quantity, coupon, payment failure, and double order cases covered when commerce logic changed?
+- Was snapshot updated after reading the diff?
+- Was any test skipped, weakened, or deleted?
+
 ## Output
 
 ```text
 Verdict: approve / request changes / blocked
 Blocking findings:
 Bloat findings:
+Test findings:
 Suggestions:
 Tests checked:
 Evidence checked:

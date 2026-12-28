@@ -19,6 +19,8 @@ Code bloat control also applies inside feature, bug fix, review, remediation, an
 Route to code cleanup playbook when cleanup is the main task.
 Load code bloat skill in Write mode when cleanup is not the main task but code will be written.
 
+Test quality gate also applies inside feature, bug fix, review, remediation, and release work when logic changes or tests are written.
+
 ## Step 2: Risk Class
 
 | Risk | Signals | Process |
@@ -38,6 +40,7 @@ Load only needed skills.
 | Plan before code | `skills/think-before-code/SKILL.md` |
 | Minimal code, reuse, dead code, duplication, cleanup | `skills/code-bloat-control/SKILL.md` |
 | Quality gate and ratchet | `skills/code-quality-gate/SKILL.md` |
+| Test strength, assertion quality, mutation, flaky tests | `skills/test-quality-gate/SKILL.md` |
 | Debug failure | `skills/debugging-root-cause/SKILL.md` |
 | Legacy behavior lock | `skills/characterization-testing/SKILL.md` |
 | Business logic abuse | `skills/logic-test-pack/SKILL.md` |
@@ -48,9 +51,11 @@ Load only needed skills.
 Default skill loading:
 
 - Feature or bug fix: think-before-code plus code-bloat-control Write mode.
+- Logic change or test writing: add test-quality-gate.
+- Commerce, billing, booking, or wallet logic: add logic-test-pack.
 - Existing audit: existing-project-audit plus code-bloat-control Audit mode for bloat lane.
 - Cleanup: code-bloat-control Cleanup mode plus characterization-testing when behavior is risky.
-- Review: code-bloat-control simplify and scope checks.
+- Review: code-bloat-control simplify and scope checks, plus test-quality-gate assertion and weakening checks.
 - Dependency add or remove: dependency-guard plus code-bloat-control dependency check.
 
 ## Step 4: Stop Conditions

@@ -7,7 +7,7 @@
 3. Search for reuse before creating helper, component, hook, service, or type.
 4. Design contract first: UI state, API, database, permissions.
 5. Set diff budget and out-of-scope list.
-6. Write or update tests.
+6. Write or update tests: behavior cases, boundary, negative, permission.
 7. Build smallest vertical slice.
 8. Run simplify pass on diff.
 9. Verify real flow.
@@ -15,6 +15,8 @@
 11. Evidence pack.
 
 Use `skills/think-before-code/SKILL.md` and `skills/code-bloat-control/SKILL.md` in Write mode.
+Use `skills/test-quality-gate/SKILL.md` when logic changes or tests are written.
+Use `skills/logic-test-pack/SKILL.md` for commerce, billing, booking, or wallet logic.
 
 ## Rules
 
@@ -26,6 +28,7 @@ Use `skills/think-before-code/SKILL.md` and `skills/code-bloat-control/SKILL.md`
 - Permission checks belong on server.
 - Money, stock, coupon, and order state are calculated on server.
 - Empty, loading, error, and success states are part of the feature.
+- Weak assertions do not prove logic. Assert value, state, side effect, or user outcome.
 
 ## Done Proof
 
@@ -33,7 +36,8 @@ Use `skills/think-before-code/SKILL.md` and `skills/code-bloat-control/SKILL.md`
 - Reuse search recorded
 - Diff inside budget or justified file by file
 - Simplify pass recorded
-- Tests pass
+- Tests pass with behavior cases for risk class
+- Coverage on changed logic meets threshold or exception recorded
 - Browser or API flow verified
 - Review complete
 - Evidence pack validates
