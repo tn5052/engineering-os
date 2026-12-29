@@ -33,6 +33,7 @@ If a rule is mandatory, encode it in a script, hook, CI check, type, lint rule, 
 Before adding abstraction, look for dead code, duplicate helpers, unused dependencies, and unnecessary layers.
 Search for reuse before writing new code.
 Delete waste only with evidence. Public API and framework entry points are protected until proven dead.
+Never hardcode config, URLs, ports, local paths, secrets, or tokens inline; reuse existing env/config/constants/tokens or define them in the proper layer.
 
 ## 9. Minimum Necessary Complexity
 

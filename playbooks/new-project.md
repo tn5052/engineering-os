@@ -91,6 +91,7 @@ Use one pack from `stack-packs/` after stack decision.
 - No dependency without dependency guard.
 - No flag or config key without owner and expiry.
 - Reuse design system and project code before creating new component or helper.
+- Never hardcode URLs, ports, local paths, secrets, or config values inline; reuse existing env/config/constants/tokens or define them in the proper layer.
 - Generated files are regenerated, not hand copied.
 
 ## Stop Conditions

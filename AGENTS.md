@@ -22,6 +22,7 @@ Use `core/mode-router.md` for routing.
 - Do not claim done without evidence.
 - Do not weaken, delete, skip, or rewrite tests to make a failing change pass.
 - Search for reuse before creating a helper, component, hook, service, type, or abstraction.
+- Never hardcode config, URLs, ports, local paths, secrets, magic values, or design tokens inline. Reuse existing env/config/constant/token first; if missing, define it in the project's config/env/constants/tokens layer.
 - Goal is minimum necessary complexity, not minimum lines.
 - No speculative abstraction, wrapper layer, config, flag, or dependency without admission evidence.
 - No unrequested refactor, docs, cleanup, or scope expansion inside a feature or bug fix.

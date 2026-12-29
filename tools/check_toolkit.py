@@ -41,6 +41,7 @@ REQUIRED_PATHS = [
     "gates/check_ui_quality.py",
     "gates/check_db_quality.py",
     "gates/check_perf_static.py",
+    "gates/check_hardcoded.py",
     "gates/check_diff_bloat.py",
     "gates/check_scope.py",
     "gates/check_secrets.py",

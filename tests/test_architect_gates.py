@@ -6,6 +6,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "gates"))
 import check_db_quality  # noqa: E402
+import check_hardcoded  # noqa: E402
 import check_perf_static  # noqa: E402
 import check_ui_quality  # noqa: E402
 import run_gates  # noqa: E402
@@ -149,6 +150,54 @@ class ArchitectGatesTests(unittest.TestCase):
             self.assertEqual(by_name["check_ui_quality"]["status"], "passed")
             self.assertEqual(by_name["check_db_quality"]["status"], "passed")
             self.assertEqual(by_name["check_perf_static"]["status"], "passed")
+
+    def test_hardcoded_gate_catches_local_path_urls_and_ip(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            project = Path(tmp)
+            (project / "service.py").write_text(
+                'DATA = "/Users/dev/secret/data.json"\n'
+                'LOCAL = "http://localhost:3000/health"\n'
+                'REMOTE = "https://api.example.com/v1"\n'
+                'HOST = "10.0.0.42"\n',
+                encoding="utf-8",
+            )
+            res = check_hardcoded.scan_project(project, mode="block")
+            self.assertFalse(res["ok"])
+            rules = {item["rule"] for item in res["findings"]}
+            self.assertIn("hardcoded-local-path", rules)
+            self.assertIn("hardcoded-localhost-url", rules)
+            self.assertIn("hardcoded-api-url", rules)
+            self.assertIn("hardcoded-ipv4", rules)
+
+    def test_hardcoded_gate_allows_config_files_and_env_fallbacks(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            project = Path(tmp)
+            (project / "config.ts").write_text(
+                'export const API_URL = "https://api.example.com/v1";\n'
+                'export const LOCAL = "http://localhost:3000";\n',
+                encoding="utf-8",
+            )
+            (project / "constants.py").write_text(
+                'SERVICE_IP = "10.0.0.42"\n',
+                encoding="utf-8",
+            )
+            (project / "client.py").write_text(
+                'import os\n'
+                'API_URL = os.getenv("API_URL", "http://localhost:3000")\n',
+                encoding="utf-8",
+            )
+            res = check_hardcoded.scan_project(project, mode="block")
+            self.assertTrue(res["ok"])
+            self.assertEqual(res["counts"]["critical"], 0)
+            self.assertEqual(res["counts"]["warn"], 0)
+
+    def test_run_gates_auto_triggers_check_hardcoded(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            project = Path(tmp)
+            (project / "app.py").write_text('print("clean")\n', encoding="utf-8")
+            report = run_gates.run_all_gates(project, mode="block", changed=["app.py"])
+            by_name = {item["gate"]: item for item in report["gates"]}
+            self.assertEqual(by_name["check_hardcoded"]["status"], "passed")
 
 
 if __name__ == "__main__":

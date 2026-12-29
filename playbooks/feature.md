@@ -27,6 +27,7 @@ Load one primary pack from `stack-packs/`.
 ## Rules
 
 - Reuse existing components and helpers first.
+- Never hardcode URLs, ports, local paths, secrets, or config values inline; reuse existing env/config/constants/tokens or define them in the proper layer.
 - New abstraction must pass admission test.
 - New dependency needs dependency guard and approval proof.
 - Cross-feature code goes through public entry point, not internals.

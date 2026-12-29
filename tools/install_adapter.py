@@ -116,6 +116,7 @@ def pointer_text(agent, skill_dir):
         "- Existing project audit is read-only unless fixes are requested and approved.",
         "- Stay inside the approved file and line budget. Budget cross means stop and ask.",
         "- Do not claim done without evidence. Do not weaken tests. Search reuse before creating new code.",
+        "- Never hardcode URLs, ports, local paths, secrets, magic values, or tokens; reuse existing config/env/constants or add one.",
         "",
         "Core rule: AI proposes, tools measure, gates decide, evidence proves, human approves risk.",
     ]

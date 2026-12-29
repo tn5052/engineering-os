@@ -42,6 +42,7 @@ UI_EXTENSIONS = {".tsx", ".jsx", ".html", ".vue", ".svelte", ".css", ".scss"}
 DB_EXTENSIONS = {".sql", ".prisma"}
 DB_CODE_EXTENSIONS = {".py", ".ts", ".js", ".tsx", ".jsx"}
 PERF_EXTENSIONS = {".js", ".jsx", ".ts", ".tsx", ".py", ".html", ".vue", ".svelte", ".png", ".jpg", ".jpeg", ".gif", ".bmp"}
+HARDCODE_EXTENSIONS = {".py", ".js", ".jsx", ".ts", ".tsx", ".go", ".rb", ".php", ".java", ".kt", ".rs", ".swift", ".dart"}
 
 NATIVE_TOOLS = [
     ("gitleaks", ["gitleaks", "detect", "--no-git", "--source", "{project}", "--redact"]),
@@ -135,6 +136,10 @@ def has_db_change(project: Path, changed: list[str]) -> bool:
 
 def has_perf_change(changed: list[str]) -> bool:
     return any(Path(path_str).suffix.lower() in PERF_EXTENSIONS for path_str in changed)
+
+
+def has_code_change(changed: list[str]) -> bool:
+    return any(Path(path_str).suffix.lower() in HARDCODE_EXTENSIONS for path_str in changed)
 
 
 def run_native_tools(project: Path) -> list[dict]:
@@ -416,6 +421,18 @@ def run_all_gates(
         )
     else:
         results.append(skip_gate("check_perf_static", "no code or asset files changed"))
+
+    # 13. Static no-hardcoding gate runs when application code files changed.
+    if has_code_change(changed_files):
+        results.append(
+            run_gate(
+                "check_hardcoded",
+                [sys.executable, str(gates_dir / "check_hardcoded.py"), "--project", str(project), "--mode", mode, "--json"],
+                project,
+            )
+        )
+    else:
+        results.append(skip_gate("check_hardcoded", "no application code files changed"))
 
     passed = sum(1 for item in results if item["status"] == "passed")
     failed = sum(1 for item in results if item["status"] == "failed")

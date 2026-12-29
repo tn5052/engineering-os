@@ -115,6 +115,7 @@ Run gates that match the diff. Skipped gate needs reason in evidence.
 | `gates/check_ui_quality.py` | UI/component/CSS/HTML changed |
 | `gates/check_db_quality.py` | SQL, Prisma, schema, or DB query code changed |
 | `gates/check_perf_static.py` | Frontend/backend code or image assets changed |
+| `gates/check_hardcoded.py` | Application code changed (paths, URLs, IPv4 literals) |
 | `gates/run_gates.py` | Unified auto gate runner (`--with-native` for optional native tools) |
 
 Team handoff and memory:
