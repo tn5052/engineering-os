@@ -23,25 +23,55 @@ Evidence proves.
 Human approves risk.
 ```
 
-## Install In 1 Minute
+## Install In 10 Seconds
 
 You need Git and Python 3.9 or newer. No pip install needed.
 
-Clone the toolkit once:
+### Option 1: 1-Line Install (Easiest)
+
+Run inside your project folder (change `codex` to `freebuff`, `claude`, `cursor`, `antigravity`, `copilot`, `opencode`, or `generic`):
+
+```bash
+cd ~/projects/my-app
+curl -fsSL https://raw.githubusercontent.com/tn5052/engineering-os/main/install.sh | bash -s -- codex
+```
+
+To use a fork or branch, set `EOS_REPO` / `EOS_BRANCH`. To update later:
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/tn5052/engineering-os/main/install.sh | bash -s -- update
+```
+
+### Option 2: Global `eos` CLI (`pipx`)
+
+```bash
+pipx install git+https://github.com/tn5052/engineering-os.git
+cd ~/projects/my-app
+eos install codex
+```
+
+### Option 3: Manual Clone
 
 ```bash
 mkdir -p ~/tools
 git clone https://github.com/tn5052/engineering-os.git ~/tools/engineering-os
-```
-
-Go to your project and install for your agent:
-
-```bash
 cd ~/projects/my-app
 python3 ~/tools/engineering-os/tools/install_adapter.py freebuff
 ```
 
-Change `freebuff` to your agent: `codex`, `claude`, `cursor`, `antigravity`, `copilot`, `opencode`, or `generic`.
+### Everyday Commands (Inside Your Project)
+
+No toolkit path needed after install — `.engineering-os/eos.py` is shipped into your project automatically:
+
+| Task | Command |
+| --- | --- |
+| Detect stack & commands | `python3 .engineering-os/eos.py doctor` |
+| Run read-only audit | `python3 .engineering-os/eos.py audit` |
+| Run matching gates (auto) | `python3 .engineering-os/eos.py gates --mode block --with-native` |
+| Save an architecture decision | `python3 .engineering-os/eos.py adr --title "..." --context "..." --decision "..."` |
+| Search past ADRs & lessons | `python3 .engineering-os/eos.py memory --query "money"` |
+| Create phase git checkpoint | `python3 .engineering-os/eos.py checkpoint create --phase PHASE-1` |
+| View telemetry scorecard | `python3 .engineering-os/eos.py stats` |
 
 Then open your agent in the project and paste:
 
@@ -83,7 +113,8 @@ Skills plus the runtime pack the agent needs to read. Without the runtime pack, 
 | `.engineering-os/gates/` | Deterministic check scripts the agent can run in your project. |
 | `.engineering-os/agents/` | Agent roles and access rules. |
 | `.engineering-os/docs/how-to-use.md` | Daily prompts. |
-| `.engineering-os/plan.md` | Plan and approval state. Starts as `status: draft`. Reinstall never overwrites it. |
+| `.engineering-os/plan.md` | Plan, approval state, and phase git checkpoints. Starts as `status: draft`. Reinstall never overwrites it. |
+| `.engineering-os/decisions/` & `lessons.jsonl` | Architect memory (numbered ADRs + searchable lesson index). Never overwritten on reinstall. |
 | `.engineering-os/adapter-manifest.json` | Hash list for drift check. |
 
 Not copied: eval fixtures, third-party registry files, provenance, and toolkit tests. Those are toolkit maintenance files, not runtime files for your app.
@@ -181,6 +212,7 @@ cd ~/tools/engineering-os
 python3 tools/os.py validate --root .
 python3 tools/check_toolkit.py --root .
 python3 tools/check_fixtures.py --root .
+python3 tools/os.py run-gates --project . --mode warn
 python3 -m unittest discover -s tests -v
 ```
 
@@ -190,7 +222,9 @@ Implemented:
 
 - Mode router, playbooks, core quality skills, stack packs
 - Hard approval gate in pointer, mode router, and new-project playbook, with plan state file
-- Gates for diff bloat, scope, secrets, test weakening, architecture, performance, duplication, unused exports, debt, migration, dependency, token budget
+- Gates for diff bloat, scope, secrets, test weakening, architecture, performance (measured + static), UI/UX & accessibility, database schema & query quality, duplication, unused exports, debt, migration, dependency, token budget, plus unified auto gate runner (`gates/run_gates.py` / `tools/os.py run-gates --with-native`)
+- Executable team handoff protocol (`core/schemas/handoff.schema.json`, `tools/os.py handoff`) with enforced `Implementer != Independent Reviewer` separation of duties in `check-evidence`
+- Architect memory (`tools/os.py new-adr`, `tools/os.py search-memory`), phase git checkpoints (`tools/os.py checkpoint`), and evidence telemetry scorecard (`tools/os.py stats`)
 - Eval fixtures, fixture validator, agent eval prompt and scoring, skill trigger matrix
 - Adapter installer for Freebuff, Codex, Claude Code, Cursor, Antigravity, Copilot, OpenCode, generic, with runtime pack install and drift check
 - Third-party skill registry with audits and contribution loop

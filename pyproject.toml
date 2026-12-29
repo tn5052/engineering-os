@@ -10,6 +10,12 @@ requires-python = ">=3.9"
 readme = "README.md"
 license = { text = "Private" }
 
+[project.scripts]
+eos = "tools.engineering_os:main"
+
+[tool.setuptools.packages.find]
+include = ["tools*"]
+
 [tool.engineering-os]
 validate = "python3 tools/os.py validate --root ."
 test = "python3 -m unittest discover -s tests -v"

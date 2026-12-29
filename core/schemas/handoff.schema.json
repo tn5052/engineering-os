@@ -1,0 +1,67 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Engineering OS Handoff",
+  "type": "object",
+  "required": [
+    "task_id",
+    "phase",
+    "from_role",
+    "to_role",
+    "actor_id",
+    "scope_files",
+    "artifacts",
+    "decisions",
+    "open_risks",
+    "status",
+    "created_at"
+  ],
+  "properties": {
+    "task_id": { "type": "string" },
+    "phase": { "type": "string" },
+    "from_role": {
+      "type": "string",
+      "enum": [
+        "Lead",
+        "Scout",
+        "Architect",
+        "Auditor",
+        "Bloat Auditor",
+        "Implementer",
+        "Cleanup Implementer",
+        "Tester",
+        "Security Reviewer",
+        "Performance Reviewer",
+        "Independent Reviewer",
+        "Release Agent"
+      ]
+    },
+    "to_role": {
+      "type": "string",
+      "enum": [
+        "Lead",
+        "Scout",
+        "Architect",
+        "Auditor",
+        "Bloat Auditor",
+        "Implementer",
+        "Cleanup Implementer",
+        "Tester",
+        "Security Reviewer",
+        "Performance Reviewer",
+        "Independent Reviewer",
+        "Release Agent"
+      ]
+    },
+    "actor_id": { "type": "string", "minLength": 1 },
+    "scope_files": { "type": "array", "items": { "type": "string" } },
+    "artifacts": { "type": "array", "items": { "type": "string" } },
+    "decisions": { "type": "array", "items": { "type": "string" } },
+    "open_risks": { "type": "array", "items": { "type": "string" } },
+    "status": {
+      "type": "string",
+      "enum": ["handed-off", "accepted", "blocked", "completed"]
+    },
+    "created_at": { "type": "string" }
+  },
+  "additionalProperties": true
+}

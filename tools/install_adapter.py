@@ -92,9 +92,11 @@ def pointer_text(agent, skill_dir):
         "- Stack packs: `.engineering-os/stack-packs/`",
         "- Templates: `.engineering-os/templates/`",
         "- Gates: `.engineering-os/gates/`",
+        "- Local CLI: `python3 .engineering-os/eos.py gates` (also `doctor`, `audit`, `adr`, `memory`, `checkpoint`, `stats`)",
         "- Agent roles: `.engineering-os/agents/`",
         "- How to use: `.engineering-os/docs/how-to-use.md`",
         "- Plan and approval state: `.engineering-os/plan.md`",
+        "- Architect memory: `.engineering-os/decisions/` and `.engineering-os/lessons.jsonl`",
         "",
         "Reference mapping: when a skill or playbook mentions `core/`, `playbooks/`,",
         "`stack-packs/`, `templates/`, `gates/`, or `agents/`, read it under",
@@ -171,6 +173,9 @@ def planned_copies(toolkit, project, skill_dir):
         src = toolkit / rel
         if src.exists():
             planned.append((src, f".engineering-os/{rel}", rel))
+    eos_cli_src = toolkit / "tools" / "engineering_os.py"
+    if eos_cli_src.exists():
+        planned.append((eos_cli_src, ".engineering-os/eos.py", "tools/engineering_os.py"))
     return planned
 
 
@@ -199,11 +204,15 @@ def install(toolkit, project, agent, force=False):
         dest.parent.mkdir(parents=True, exist_ok=True)
         shutil.copyfile(src, dest)
         files.append({"path": dest_rel, "sha256": sha256(dest), "source": source_rel})
-    # Plan file is user and agent state. Create once, never overwrite on reinstall.
+    # Plan file and architect memory are user/agent state. Never overwrite on reinstall.
     plan_path = project / ".engineering-os" / "plan.md"
     plan_path.parent.mkdir(parents=True, exist_ok=True)
     if not plan_path.exists():
         plan_path.write_text(PLAN_TEXT, encoding="utf-8")
+    (project / ".engineering-os" / "decisions").mkdir(parents=True, exist_ok=True)
+    lessons_path = project / ".engineering-os" / "lessons.jsonl"
+    if not lessons_path.exists():
+        lessons_path.write_text("", encoding="utf-8")
     files.append({"path": ".engineering-os/plan.md", "sha256": sha256(plan_path), "source": "generated-plan"})
     pointer = write_pointer(project, agent, skill_dir, force=force)
     files.append({"path": pointer, "sha256": sha256(project / pointer), "source": "generated-pointer"})
@@ -296,8 +305,9 @@ def main(argv=None):
         print(f"Installed Engineering OS for {agent}: {len(manifest['files'])} files")
         print(f"Pointer: {manifest['pointer']}")
         print(f"Skills: {manifest['skill_dir']}")
-        print("Runtime: .engineering-os/ (playbooks, core, agents, stack-packs, templates, gates)")
+        print("Runtime: .engineering-os/ (playbooks, core, agents, stack-packs, templates, gates, eos.py)")
         print("Plan: .engineering-os/plan.md (status draft until you approve a phase)")
+        print("Quick commands: python3 .engineering-os/eos.py doctor | gates | audit | adr | memory | stats")
         print("")
         print(f"Next: open {agent} in this project and paste:")
         print("Use Engineering OS. First route this task: new or existing, risk, playbook, skills, gates, evidence.")

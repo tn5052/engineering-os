@@ -24,3 +24,26 @@ Rules:
 - Parallel implementers need separate file ownership.
 - Subagent output must follow schema or fixed format.
 - Small tasks do not need subagents.
+
+## Executable Role Handoff Protocol
+
+Record structured team handoffs in `.evidence/<TASK-ID>/handoffs/` using `core/schemas/handoff.schema.json`:
+
+```text
+Lead -> Scout -> Architect -> Human Approval -> Implementer -> Tester -> Independent Reviewer -> Release Agent
+```
+
+Command:
+
+```bash
+python3 tools/os.py handoff \
+  --pack .evidence/TASK-001 \
+  --phase phase-1 \
+  --from-role Implementer \
+  --to-role "Independent Reviewer" \
+  --actor-id agent-impl-1 \
+  --scope src/app.py \
+  --artifacts diff-summary.md
+```
+
+**Enforced separation of duties:** When `handoffs/` exists in an evidence pack, `tools/os.py check-evidence` rejects the pack if an `Independent Reviewer` shares the same `actor_id` as an `Implementer` or `Cleanup Implementer`.

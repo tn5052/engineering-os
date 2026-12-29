@@ -312,6 +312,15 @@ python3 tools/os.py audit --project /path/to/project --out /path/to/project/.eng
 Common gates:
 
 ```bash
+python3 tools/os.py run-gates --project /path/to/project --mode warn --evidence .evidence/TASK-001 --with-native
+python3 gates/check_ui_quality.py --project /path/to/project --mode block
+python3 gates/check_db_quality.py --project /path/to/project --mode block
+python3 gates/check_perf_static.py --project /path/to/project --mode block
+python3 tools/os.py handoff --pack .evidence/TASK-001 --phase phase-1 --from-role Implementer --to-role "Independent Reviewer" --actor-id agent-1
+python3 tools/os.py new-adr --project /path/to/project --title "Decision title" --context "Why" --decision "What"
+python3 tools/os.py search-memory --project /path/to/project --query "topic"
+python3 tools/os.py checkpoint create --project /path/to/project --phase PHASE-1
+python3 tools/os.py stats --evidence .evidence
 python3 gates/check_diff_bloat.py --project /path/to/project --mode warn
 python3 gates/check_scope.py --project /path/to/project --allow src tests
 python3 gates/check_secrets.py --project /path/to/project

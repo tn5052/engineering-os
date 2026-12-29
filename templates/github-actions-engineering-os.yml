@@ -37,6 +37,9 @@ jobs:
       - name: Run unit tests
         run: python3 -m unittest discover -s tests -v
 
+      - name: Unified gate runner
+        run: python3 tools/os.py run-gates --project . --mode warn
+
       - name: Secret gate
         run: python3 gates/check_secrets.py --project .
 

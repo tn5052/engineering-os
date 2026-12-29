@@ -4,16 +4,16 @@
 
 1. Clarify user, problem, and acceptance criteria.
 2. Map existing code, blast radius, ownership, and architecture boundary.
-3. Search for reuse before creating helper, component, hook, service, or type.
+3. Search for reuse and architect memory (`tools/os.py search-memory`) before creating helper, component, hook, service, or type.
 4. Design contract first: UI state, API, database, permissions.
 5. Set diff budget, scope prefixes, token budget, and out-of-scope list.
 6. Write or update tests: behavior cases, boundary, negative, permission.
 7. Build smallest vertical slice.
 8. Run simplify pass on diff.
-9. Run matching gates: diff bloat, scope, secrets, test weakening, architecture, performance, duplication, unused exports, migration, dependency, token budget.
+9. Run matching gates via `tools/os.py run-gates --project . --mode block --evidence .evidence/<TASK-ID>` (includes UI, DB, and static perf gates when matching files change).
 10. Verify real flow.
-11. Review diff.
-12. Evidence pack.
+11. Record role handoffs (`tools/os.py handoff`) and independent review (`Implementer != Independent Reviewer`).
+12. Record key decisions (`tools/os.py new-adr`) and validate evidence pack.
 
 Use `skills/think-before-code/SKILL.md` and `skills/code-bloat-control/SKILL.md` in Write mode.
 Use `skills/architecture-boundaries/SKILL.md` in Change mode when imports cross features or layers, shared code changes, code moves, or client and server boundary is touched.

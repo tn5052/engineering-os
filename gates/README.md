@@ -4,6 +4,10 @@ Deterministic checks that agents cannot bypass with prose.
 
 | Gate | Purpose |
 | --- | --- |
+| `run_gates.py` | Auto-selects and runs matching gates based on changed files and project config, records skipped reasons, optionally runs installed native tools (`--with-native`), and writes `gate-report.json` + `commands.log` when `--evidence` is set |
+| `check_ui_quality.py` | Static UI/UX and accessibility gate: blocks non-semantic `<div/span onClick>`, removed focus outlines, `<img>` missing `alt`; warns on hardcoded colors outside tokens and duplicate UI primitives |
+| `check_db_quality.py` | Static database schema and query gate: blocks float money columns; warns on `CREATE INDEX` without `CONCURRENTLY`, `SELECT *`, unbounded `findMany()`, N+1 smells inside loops, and missing FK indexes |
+| `check_perf_static.py` | Static frontend/backend performance gate: flags oversized image assets, `<img>` missing dimensions, heavy `moment`/`lodash` imports, blocking `<script>` tags, sync I/O in async code, and `requests` calls without `timeout=` |
 | `check_test_weakening.py` | Blocks added skip, only, and todo patterns in test files and deleted test files in git diff |
 | `check_diff_bloat.py` | Reports diff files, added lines, net lines, new files, manifest changes, and risky added patterns. Warn mode by default, block mode for budgets and ignore directives |
 | `check_scope.py` | Blocks changed files outside approved scope prefixes |
@@ -21,6 +25,16 @@ Deterministic checks that agents cannot bypass with prose.
 | `tools/check_toolkit.py` | Validates extended structure: fixtures, gates, stack packs, skill evals, third-party audits, registry status |
 
 ## Examples
+
+Unified auto gate runner:
+
+```bash
+python3 gates/run_gates.py --project . --mode warn
+python3 tools/os.py run-gates --project /path/to/project --mode block --allow src tests --evidence .evidence/TASK-001 --with-native
+python3 gates/check_ui_quality.py --project /path/to/project --mode block
+python3 gates/check_db_quality.py --project /path/to/project --mode block
+python3 gates/check_perf_static.py --project /path/to/project --mode block
+```
 
 Diff, scope, secrets:
 

@@ -23,6 +23,37 @@ python3 --version
 
 No pip install is needed. The installer uses only Python standard library.
 
+## Easiest Install: 1 Command (No Manual Clone)
+
+Go to your project folder and run one line (change `codex` to `freebuff`, `claude`, `cursor`, `antigravity`, `copilot`, `opencode`, or `generic`):
+
+```bash
+cd ~/projects/my-app
+curl -fsSL https://raw.githubusercontent.com/tn5052/engineering-os/main/install.sh | bash -s -- codex
+```
+
+Or install globally with `pipx`:
+
+```bash
+pipx install git+https://github.com/tn5052/engineering-os.git
+cd ~/projects/my-app
+eos install codex
+```
+
+After install, run everyday commands right inside your project (no toolkit path needed):
+
+```bash
+python3 .engineering-os/eos.py doctor
+python3 .engineering-os/eos.py audit
+python3 .engineering-os/eos.py gates --mode block --with-native
+python3 .engineering-os/eos.py adr --title "Use integer cents" --context "Float rounding" --decision "BIGINT minor units"
+python3 .engineering-os/eos.py memory --query "money"
+python3 .engineering-os/eos.py checkpoint create --phase PHASE-1
+python3 .engineering-os/eos.py stats
+```
+
+If you prefer manual cloning, follow Steps 1–3 below.
+
 ## Step 1: Clone Engineering OS Once
 
 Clone it one time on your machine. This folder is the toolkit. It is not your app.

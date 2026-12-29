@@ -112,6 +112,17 @@ Run gates that match the diff. Skipped gate needs reason in evidence.
 | `gates/check_migration_safety.py` | Migration or SQL changed |
 | `gates/check_dependency_change.py` | Manifest or lockfile changed |
 | `gates/check_token_budget.py` | Context pack, large audit, or skill pack load |
+| `gates/check_ui_quality.py` | UI/component/CSS/HTML changed |
+| `gates/check_db_quality.py` | SQL, Prisma, schema, or DB query code changed |
+| `gates/check_perf_static.py` | Frontend/backend code or image assets changed |
+| `gates/run_gates.py` | Unified auto gate runner (`--with-native` for optional native tools) |
+
+Team handoff and memory:
+
+- Search past ADRs and lessons before planning: `python3 tools/os.py search-memory --project . --query "<topic>"`.
+- Record key architecture decisions: `python3 tools/os.py new-adr --project . --title "..." --context "..." --decision "..."`.
+- Record phase checkpoint before risky builds: `python3 tools/os.py checkpoint create --project . --phase PHASE-1`.
+- Record team handoffs (enforces `Implementer != Independent Reviewer`): `python3 tools/os.py handoff --pack .evidence/<TASK-ID> ...`.
 
 ## Step 5: Stop Conditions
 

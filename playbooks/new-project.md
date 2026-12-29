@@ -45,12 +45,12 @@ Build starts only after explicit user approval for a named phase, for example `A
 12. Set design system on day one: tokens, components, states, responsive rules, focus rule, content rules.
 13. Set performance and accessibility budgets on day one: critical routes, device and network profile, bundle and image budget, axe and keyboard check.
 14. Set token budget for agent context: core rules, skill load rule, context pack limit.
-15. Build walking skeleton: smallest real end-to-end flow. Only after approved phase.
+15. Build walking skeleton: smallest real end-to-end flow. Only after approved phase (create checkpoint with `tools/os.py checkpoint create`).
 16. Build features in vertical slices. One approved phase at a time.
-17. Run simplify pass on every diff.
+17. Run simplify pass on every diff and run `tools/os.py run-gates --project . --mode block --with-native`.
 18. Verify each slice with tests and real artifact checks.
-19. Independent review.
-20. Evidence pack.
+19. Record team handoffs (`tools/os.py handoff`) and independent review (reviewer `actor_id` must differ from implementer).
+20. Record key architecture decisions (`tools/os.py new-adr`) and validate evidence pack.
 
 Use `skills/code-bloat-control/SKILL.md` in Write mode for every slice.
 Use `skills/architecture-boundaries/SKILL.md` in Setup mode before folder structure hardens.

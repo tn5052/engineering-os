@@ -76,6 +76,25 @@ SECRET_PATTERNS = [
     re.compile(r"(?i)(api[_-]?key|secret|password|token)\s*[:=]\s*['\"][^'\"]{12,}['\"]"),
 ]
 
+VALID_ROLES = [
+    "Lead",
+    "Scout",
+    "Architect",
+    "Auditor",
+    "Bloat Auditor",
+    "Implementer",
+    "Cleanup Implementer",
+    "Tester",
+    "Security Reviewer",
+    "Performance Reviewer",
+    "Independent Reviewer",
+    "Release Agent",
+]
+
+IMPLEMENTER_ROLES = {"Implementer", "Cleanup Implementer"}
+
+VALID_HANDOFF_STATUSES = ["handed-off", "accepted", "blocked", "completed"]
+
 SCHEMAS = {
     "finding.schema.json": {
         "title": "Engineering OS Finding",
@@ -157,6 +176,37 @@ SCHEMAS = {
             "tests_passed": {"type": "boolean"},
             "reviewer": {"type": "string"},
             "residual_risks": {"type": "array", "items": {"type": "string"}},
+        },
+        "additionalProperties": True,
+    },
+    "handoff.schema.json": {
+        "title": "Engineering OS Handoff",
+        "type": "object",
+        "required": [
+            "task_id",
+            "phase",
+            "from_role",
+            "to_role",
+            "actor_id",
+            "scope_files",
+            "artifacts",
+            "decisions",
+            "open_risks",
+            "status",
+            "created_at",
+        ],
+        "properties": {
+            "task_id": {"type": "string"},
+            "phase": {"type": "string"},
+            "from_role": {"type": "string", "enum": VALID_ROLES},
+            "to_role": {"type": "string", "enum": VALID_ROLES},
+            "actor_id": {"type": "string", "minLength": 1},
+            "scope_files": {"type": "array", "items": {"type": "string"}},
+            "artifacts": {"type": "array", "items": {"type": "string"}},
+            "decisions": {"type": "array", "items": {"type": "string"}},
+            "open_risks": {"type": "array", "items": {"type": "string"}},
+            "status": {"type": "string", "enum": VALID_HANDOFF_STATUSES},
+            "created_at": {"type": "string"},
         },
         "additionalProperties": True,
     },
@@ -549,6 +599,76 @@ def command_new_task(args) -> int:
     return 0
 
 
+def _split_csv(value: str) -> list[str]:
+    return [item.strip() for item in value.split(",") if item.strip()]
+
+
+def _slugify(text: str, max_len: int = 50) -> str:
+    return re.sub(r"[^a-z0-9]+", "-", text.lower()).strip("-")[:max_len] or "item"
+
+
+def validate_handoffs(pack: Path) -> list[str]:
+    errors: list[str] = []
+    handoffs_dir = pack / "handoffs"
+    if not handoffs_dir.exists():
+        return errors
+    files = sorted(handoffs_dir.glob("*.json"))
+    if not files:
+        return errors
+
+    required_fields = [
+        "task_id",
+        "phase",
+        "from_role",
+        "to_role",
+        "actor_id",
+        "scope_files",
+        "artifacts",
+        "decisions",
+        "open_risks",
+        "status",
+        "created_at",
+    ]
+    implementer_actors: set[str] = set()
+    reviewer_actors: set[str] = set()
+
+    for path in files:
+        data = load_json(path)
+        if not isinstance(data, dict):
+            errors.append(f"Invalid handoff JSON: handoffs/{path.name}")
+            continue
+        for field in required_fields:
+            if field not in data:
+                errors.append(f"Handoff handoffs/{path.name} missing {field}")
+        from_role = data.get("from_role")
+        to_role = data.get("to_role")
+        actor_id = str(data.get("actor_id", "")).strip()
+        status = data.get("status")
+        if from_role not in VALID_ROLES:
+            errors.append(f"Handoff handoffs/{path.name} has invalid from_role: {from_role}")
+        if to_role not in VALID_ROLES:
+            errors.append(f"Handoff handoffs/{path.name} has invalid to_role: {to_role}")
+        if not actor_id:
+            errors.append(f"Handoff handoffs/{path.name} has empty actor_id")
+        if status not in VALID_HANDOFF_STATUSES:
+            errors.append(f"Handoff handoffs/{path.name} has invalid status: {status}")
+
+        if from_role in IMPLEMENTER_ROLES and actor_id:
+            implementer_actors.add(actor_id)
+        if from_role == "Independent Reviewer" and actor_id:
+            reviewer_actors.add(actor_id)
+        elif to_role == "Independent Reviewer" and status == "completed" and actor_id:
+            reviewer_actors.add(actor_id)
+
+    overlap = implementer_actors & reviewer_actors
+    if overlap:
+        errors.append(
+            "Separation of duties violated: Independent Reviewer actor_id matches Implementer actor_id "
+            f"({', '.join(sorted(overlap))})"
+        )
+    return errors
+
+
 def check_evidence(pack: Path) -> list[str]:
     errors = []
     required = ["task.json", "plan.md", "commands.log", "diff-summary.md", "test-results.json", "review.md", "residual-risks.md"]
@@ -586,7 +706,334 @@ def check_evidence(pack: Path) -> list[str]:
     risks = read_text(pack / "residual-risks.md")
     if "Not assessed yet" in risks:
         errors.append("residual-risks.md is not assessed")
+    errors.extend(validate_handoffs(pack))
     return errors
+
+
+def command_handoff(args) -> int:
+    pack = Path(args.pack).expanduser()
+    handoffs_dir = pack / "handoffs"
+    handoffs_dir.mkdir(parents=True, exist_ok=True)
+    existing = sorted(handoffs_dir.glob("*.json"))
+    next_num = 1
+    for item in existing:
+        match = re.match(r"^(\d+)-", item.name)
+        if match:
+            next_num = max(next_num, int(match.group(1)) + 1)
+    task = load_json(pack / "task.json")
+    task_id = task.get("id", pack.name) if isinstance(task, dict) else pack.name
+    from_slug = _slugify(args.from_role, 24)
+    to_slug = _slugify(args.to_role, 24)
+    filename = f"{next_num:03d}-{from_slug}-to-{to_slug}.json"
+    record = {
+        "task_id": task_id,
+        "phase": args.phase,
+        "from_role": args.from_role,
+        "to_role": args.to_role,
+        "actor_id": args.actor_id,
+        "scope_files": _split_csv(args.scope),
+        "artifacts": _split_csv(args.artifacts),
+        "decisions": _split_csv(args.decisions),
+        "open_risks": _split_csv(args.open_risks),
+        "status": args.status,
+        "created_at": now_iso(),
+    }
+    out_path = handoffs_dir / filename
+    write_json(out_path, record)
+    print(f"Handoff written to {out_path}")
+    return 0
+
+
+def command_new_adr(args) -> int:
+    project = Path(args.project).expanduser().resolve()
+    decisions_dir = project / ".engineering-os" / "decisions"
+    decisions_dir.mkdir(parents=True, exist_ok=True)
+    next_num = 1
+    for item in sorted(decisions_dir.glob("ADR-*.md")):
+        match = re.match(r"^ADR-(\d+)-", item.name)
+        if match:
+            next_num = max(next_num, int(match.group(1)) + 1)
+    adr_id = f"ADR-{next_num:03d}"
+    slug = _slugify(args.title, 50)
+    filename = f"{adr_id}-{slug}.md"
+    adr_path = decisions_dir / filename
+    invariants = _split_csv(args.invariants)
+    tags = _split_csv(args.tags)
+    created_at = now_iso()
+
+    lines = [
+        f"# {adr_id}: {args.title}",
+        "",
+        f"Status: {args.status}",
+        f"Created: {created_at}",
+        f"Tags: {', '.join(tags) if tags else 'none'}",
+        "",
+        "## Context",
+        "",
+        args.context,
+        "",
+        "## Decision",
+        "",
+        args.decision,
+        "",
+        "## Rejected Alternatives",
+        "",
+        args.rejected or "None recorded.",
+        "",
+        "## Invariants",
+        "",
+    ]
+    if invariants:
+        for inv in invariants:
+            lines.append(f"- {inv}")
+    else:
+        lines.append("- None specified.")
+    lines.append("")
+    write_text(adr_path, "\n".join(lines))
+
+    lessons_path = project / ".engineering-os" / "lessons.jsonl"
+    lessons_path.parent.mkdir(parents=True, exist_ok=True)
+    entry = {
+        "id": adr_id,
+        "title": args.title,
+        "status": args.status,
+        "decision": args.decision,
+        "rejected": args.rejected,
+        "invariants": invariants,
+        "tags": tags,
+        "file": str(adr_path.relative_to(project)),
+        "created_at": created_at,
+    }
+    with lessons_path.open("a", encoding="utf-8") as handle:
+        handle.write(json.dumps(entry, sort_keys=True) + "\n")
+    print(f"ADR written to {adr_path}")
+    return 0
+
+
+def search_memory(project: Path, query: str, limit: int = 5) -> list[dict]:
+    project = project.expanduser().resolve()
+    keywords = [tok for tok in re.split(r"[\s,]+", query.lower()) if tok]
+    if not keywords:
+        return []
+    eos_dir = project / ".engineering-os"
+    lessons_path = eos_dir / "lessons.jsonl"
+    decisions_dir = eos_dir / "decisions"
+
+    candidates: list[dict] = []
+    indexed_files: set[str] = set()
+    if lessons_path.exists():
+        for line in read_text(lessons_path).splitlines():
+            line = line.strip()
+            if not line:
+                continue
+            try:
+                item = json.loads(line)
+            except json.JSONDecodeError:
+                continue
+            if not isinstance(item, dict):
+                continue
+            indexed_files.add(str(item.get("file", "")))
+            haystack = " ".join(
+                [
+                    str(item.get("id", "")),
+                    str(item.get("title", "")),
+                    str(item.get("decision", "")),
+                    str(item.get("rejected", "")),
+                    " ".join(item.get("invariants", []) or []),
+                    " ".join(item.get("tags", []) or []),
+                ]
+            ).lower()
+            score = sum(haystack.count(kw) for kw in keywords)
+            if score > 0:
+                candidates.append({"score": score, **item})
+
+    if decisions_dir.exists():
+        for md in sorted(decisions_dir.glob("*.md")):
+            rel_path = rel(md, project)
+            if rel_path in indexed_files:
+                continue
+            text = read_text(md)
+            haystack = (md.name + " " + text).lower()
+            score = sum(haystack.count(kw) for kw in keywords)
+            if score > 0:
+                first_line = text.splitlines()[0].lstrip("# ").strip() if text else md.stem
+                candidates.append(
+                    {
+                        "score": score,
+                        "id": md.stem.split("-", 2)[0] + "-" + md.stem.split("-", 2)[1] if md.stem.startswith("ADR-") and len(md.stem.split("-")) >= 2 else md.stem,
+                        "title": first_line,
+                        "file": rel_path,
+                        "decision": "",
+                        "invariants": [],
+                        "tags": [],
+                    }
+                )
+
+    candidates.sort(key=lambda item: (-item["score"], item.get("id", "")))
+    return candidates[: max(limit, 1)]
+
+
+def command_search_memory(args) -> int:
+    matches = search_memory(Path(args.project), args.query, limit=args.limit)
+    if args.json:
+        print(json.dumps({"query": args.query, "count": len(matches), "matches": matches}, indent=2, sort_keys=True))
+        return 0
+    if not matches:
+        print(f"No memory matches for: {args.query}")
+        return 0
+    for item in matches:
+        print(f"- [{item.get('id', 'ADR')}] {item.get('title', '')} (score={item['score']}) -> {item.get('file', '')}")
+        if item.get("decision"):
+            print(f"  Decision: {item['decision'][:140]}")
+    return 0
+
+
+def command_checkpoint(args) -> int:
+    project = Path(args.project).expanduser().resolve()
+    if not (project / ".git").exists():
+        print(f"Error: {project} is not a git repository.", file=sys.stderr)
+        return 1
+    if args.action == "status":
+        res = subprocess.run(
+            ["git", "-C", str(project), "tag", "--list", "eos/*", "--sort=-creatordate"],
+            capture_output=True,
+            text=True,
+            check=False,
+        )
+        tags = [line.strip() for line in res.stdout.splitlines() if line.strip()]
+        if tags:
+            print("Checkpoints:")
+            for tag in tags:
+                print(f"- {tag}")
+        else:
+            print("No eos/* checkpoints found.")
+        return 0
+
+    phase = args.phase or "phase-1"
+    phase_slug = _slugify(phase, 30)
+    stamp = datetime.now(timezone.utc).strftime("%Y%m%d-%H%M%S")
+    tag = f"eos/{phase_slug}-{stamp}"
+    branch_res = subprocess.run(
+        ["git", "-C", str(project), "branch", "--show-current"],
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    commit_res = subprocess.run(
+        ["git", "-C", str(project), "rev-parse", "--short", "HEAD"],
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    if commit_res.returncode != 0 or not commit_res.stdout.strip():
+        print("Error: repository has no HEAD commit to checkpoint.", file=sys.stderr)
+        return 1
+    branch = branch_res.stdout.strip() or "detached"
+    commit = commit_res.stdout.strip()
+    tag_res = subprocess.run(
+        ["git", "-C", str(project), "tag", tag],
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    if tag_res.returncode != 0:
+        print(f"Error creating git tag {tag}: {tag_res.stderr.strip()}", file=sys.stderr)
+        return 1
+
+    plan_path = project / ".engineering-os" / "plan.md"
+    plan_path.parent.mkdir(parents=True, exist_ok=True)
+    entry = f"- {phase}: tag `{tag}`, branch `{branch}`, commit `{commit}` ({now_iso()})\n"
+    if plan_path.exists():
+        text = read_text(plan_path)
+        if "## Checkpoints" in text:
+            plan_path.write_text(text.rstrip() + "\n" + entry, encoding="utf-8")
+        else:
+            plan_path.write_text(text.rstrip() + "\n\n## Checkpoints\n\n" + entry, encoding="utf-8")
+    else:
+        plan_path.write_text(f"# Engineering OS Plan\n\nstatus: draft\n\n## Checkpoints\n\n{entry}", encoding="utf-8")
+
+    print(f"Checkpoint created: {tag} (branch={branch}, commit={commit})")
+    print(f"Recorded in: {plan_path}")
+    print(f"Safe rollback: git checkout {tag}  OR  git revert {commit}..HEAD")
+    return 0
+
+
+def compute_stats(evidence_root: Path) -> dict:
+    evidence_root = evidence_root.expanduser().resolve()
+    by_risk: Counter = Counter()
+    by_playbook: Counter = Counter()
+    by_status: Counter = Counter()
+    failing_gates: Counter = Counter()
+    total_tasks = 0
+    tests_passed_count = 0
+    gates_passed_count = 0
+    handoff_tasks_count = 0
+
+    if evidence_root.exists():
+        for entry in sorted(path for path in evidence_root.iterdir() if path.is_dir()):
+            task_path = entry / "task.json"
+            if not task_path.exists():
+                continue
+            total_tasks += 1
+            task = load_json(task_path) or {}
+            if isinstance(task, dict):
+                by_risk[str(task.get("risk", "unknown"))] += 1
+                by_playbook[str(task.get("playbook", "unknown"))] += 1
+                by_status[str(task.get("status", "unknown"))] += 1
+
+            test_results = load_json(entry / "test-results.json")
+            if isinstance(test_results, dict) and test_results.get("tests_passed") is True:
+                tests_passed_count += 1
+
+            gate_report = load_json(entry / "gate-report.json")
+            if isinstance(gate_report, dict):
+                if gate_report.get("ok") is True:
+                    gates_passed_count += 1
+                for gate in gate_report.get("gates", []) or []:
+                    if isinstance(gate, dict) and gate.get("status") == "failed":
+                        failing_gates[str(gate.get("gate", "unknown"))] += 1
+
+            handoffs_dir = entry / "handoffs"
+            if handoffs_dir.exists() and any(handoffs_dir.glob("*.json")):
+                handoff_tasks_count += 1
+
+    return {
+        "evidence_root": str(evidence_root),
+        "total_tasks": total_tasks,
+        "by_risk": dict(sorted(by_risk.items())),
+        "by_playbook": dict(sorted(by_playbook.items())),
+        "by_status": dict(sorted(by_status.items())),
+        "tests_passed_count": tests_passed_count,
+        "gates_passed_count": gates_passed_count,
+        "handoff_tasks_count": handoff_tasks_count,
+        "top_failing_gates": [
+            {"gate": gate, "failures": count} for gate, count in failing_gates.most_common(10)
+        ],
+    }
+
+
+def command_stats(args) -> int:
+    stats = compute_stats(Path(args.evidence))
+    if args.json:
+        print(json.dumps(stats, indent=2, sort_keys=True))
+        return 0
+    print("# Engineering OS Telemetry")
+    print("")
+    print(f"- Evidence root: `{stats['evidence_root']}`")
+    print(f"- Total tasks: {stats['total_tasks']}")
+    print(f"- Tests passed: {stats['tests_passed_count']}/{stats['total_tasks']}")
+    print(f"- Gate runs passed: {stats['gates_passed_count']}")
+    print(f"- Tasks with role handoffs: {stats['handoff_tasks_count']}")
+    print(f"- By risk: {stats['by_risk'] or 'none'}")
+    print(f"- By playbook: {stats['by_playbook'] or 'none'}")
+    print(f"- By status: {stats['by_status'] or 'none'}")
+    if stats["top_failing_gates"]:
+        print("- Top failing gates:")
+        for row in stats["top_failing_gates"]:
+            print(f"  - {row['gate']}: {row['failures']}")
+    else:
+        print("- Top failing gates: none")
+    return 0
 
 
 def command_check_evidence(args) -> int:
@@ -681,6 +1128,59 @@ def validate_toolkit(root: Path) -> list[str]:
     return errors
 
 
+def command_run_gates(args) -> int:
+    project = Path(args.project).expanduser().resolve()
+    candidates = [
+        Path(__file__).resolve().parent / "gates" / "run_gates.py",
+        Path(__file__).resolve().parents[1] / "gates" / "run_gates.py",
+        project / ".engineering-os" / "gates" / "run_gates.py",
+    ]
+    runner = next((path for path in candidates if path.exists()), None)
+    if runner is None:
+        print("Error: gates/run_gates.py not found in toolkit or project .engineering-os/gates/.", file=sys.stderr)
+        return 1
+    cmd = [sys.executable, str(runner), "--project", str(project), "--mode", args.mode]
+    if args.changed is not None:
+        cmd.append("--changed")
+        cmd.extend(args.changed)
+    if args.allow:
+        cmd.append("--allow")
+        cmd.extend(args.allow)
+    if args.evidence:
+        cmd.extend(["--evidence", args.evidence])
+    if args.with_native:
+        cmd.append("--with-native")
+    if args.json:
+        cmd.append("--json")
+    result = subprocess.run(cmd, check=False)
+    return result.returncode
+
+
+def _find_installer() -> Path | None:
+    candidate = Path(__file__).resolve().parent / "install_adapter.py"
+    return candidate if candidate.exists() else None
+
+
+def command_install(args) -> int:
+    installer = _find_installer()
+    if installer is None:
+        print("Error: install_adapter.py is only available from the Engineering OS toolkit repo.", file=sys.stderr)
+        return 1
+    cmd = [sys.executable, str(installer), args.agent, "--project", args.project]
+    if args.force:
+        cmd.append("--force")
+    return subprocess.run(cmd, check=False).returncode
+
+
+def command_check_install(args) -> int:
+    installer = _find_installer()
+    if installer is None:
+        print("Error: install_adapter.py is only available from the Engineering OS toolkit repo.", file=sys.stderr)
+        return 1
+    cmd = [sys.executable, str(installer), "check", "--project", args.project]
+    return subprocess.run(cmd, check=False).returncode
+
+
 def command_validate(args) -> int:
     errors = validate_toolkit(Path(args.root).expanduser())
     if errors:
@@ -697,12 +1197,12 @@ def build_parser() -> argparse.ArgumentParser:
     sub = parser.add_subparsers(dest="command", required=True)
 
     doctor = sub.add_parser("doctor", help="Detect project stack, commands, and risk areas")
-    doctor.add_argument("--project", required=True)
+    doctor.add_argument("--project", default=".")
     doctor.add_argument("--out")
     doctor.set_defaults(func=command_doctor)
 
     audit = sub.add_parser("audit", help="Create read-only audit inventory files")
-    audit.add_argument("--project", required=True)
+    audit.add_argument("--project", default=".")
     audit.add_argument("--out")
     audit.set_defaults(func=command_audit)
 
@@ -740,6 +1240,68 @@ def build_parser() -> argparse.ArgumentParser:
     schemas = sub.add_parser("init-schemas", help="Generate JSON schemas")
     schemas.add_argument("--root", default=".")
     schemas.set_defaults(func=command_init_schemas)
+
+    run_gates = sub.add_parser("run-gates", aliases=["gates"], help="Auto-select and run matching gates")
+    run_gates.add_argument("--project", default=".")
+    run_gates.add_argument("--mode", choices=["warn", "block"], default="warn")
+    run_gates.add_argument("--changed", nargs="*", default=None)
+    run_gates.add_argument("--allow", nargs="*", default=None)
+    run_gates.add_argument("--evidence", default=None)
+    run_gates.add_argument("--with-native", action="store_true")
+    run_gates.add_argument("--json", action="store_true")
+    run_gates.set_defaults(func=command_run_gates)
+
+    handoff = sub.add_parser("handoff", help="Record structured team role handoff in evidence pack")
+    handoff.add_argument("--pack", required=True)
+    handoff.add_argument("--phase", default="phase-1")
+    handoff.add_argument("--from-role", required=True, choices=VALID_ROLES)
+    handoff.add_argument("--to-role", required=True, choices=VALID_ROLES)
+    handoff.add_argument("--actor-id", required=True)
+    handoff.add_argument("--scope", default="")
+    handoff.add_argument("--artifacts", default="")
+    handoff.add_argument("--decisions", default="")
+    handoff.add_argument("--open-risks", default="")
+    handoff.add_argument("--status", choices=VALID_HANDOFF_STATUSES, default="handed-off")
+    handoff.set_defaults(func=command_handoff)
+
+    new_adr = sub.add_parser("new-adr", aliases=["adr"], help="Create numbered ADR and append to lessons.jsonl")
+    new_adr.add_argument("--project", default=".")
+    new_adr.add_argument("--title", required=True)
+    new_adr.add_argument("--context", required=True)
+    new_adr.add_argument("--decision", required=True)
+    new_adr.add_argument("--rejected", default="")
+    new_adr.add_argument("--invariants", default="")
+    new_adr.add_argument("--tags", default="")
+    new_adr.add_argument("--status", choices=["Proposed", "Accepted", "Superseded", "Deprecated"], default="Accepted")
+    new_adr.set_defaults(func=command_new_adr)
+
+    mem = sub.add_parser("search-memory", aliases=["memory"], help="Search ADRs and lessons.jsonl")
+    mem.add_argument("--project", default=".")
+    mem.add_argument("--query", required=True)
+    mem.add_argument("--limit", type=int, default=5)
+    mem.add_argument("--json", action="store_true")
+    mem.set_defaults(func=command_search_memory)
+
+    checkpoint = sub.add_parser("checkpoint", help="Create or list phase git checkpoints")
+    checkpoint.add_argument("action", choices=["create", "status"])
+    checkpoint.add_argument("--project", default=".")
+    checkpoint.add_argument("--phase", default="phase-1")
+    checkpoint.set_defaults(func=command_checkpoint)
+
+    stats = sub.add_parser("stats", help="Summarize engineering telemetry from evidence packs")
+    stats.add_argument("--evidence", default=".evidence")
+    stats.add_argument("--json", action="store_true")
+    stats.set_defaults(func=command_stats)
+
+    install_cmd = sub.add_parser("install", help="Install Engineering OS into a project for an agent")
+    install_cmd.add_argument("agent", nargs="?", default="codex")
+    install_cmd.add_argument("--project", default=".")
+    install_cmd.add_argument("--force", action="store_true")
+    install_cmd.set_defaults(func=command_install)
+
+    check_install_cmd = sub.add_parser("check-install", help="Check installed adapter for drift")
+    check_install_cmd.add_argument("--project", default=".")
+    check_install_cmd.set_defaults(func=command_check_install)
 
     validate = sub.add_parser("validate", help="Validate Engineering OS toolkit")
     validate.add_argument("--root", default=".")
