@@ -57,12 +57,34 @@ class NewToolTests(unittest.TestCase):
                 "---\nname: demo-skill\ndescription: Demo skill.\n---\n\n# Demo\n",
                 encoding="utf-8",
             )
+            runtime_files = {
+                "playbooks/new-project.md": "# New Project\n",
+                "core/mode-router.md": "# Mode Router\n",
+                "core/principles.md": "# Principles\n",
+                "agents/README.md": "# Agents\n",
+                "stack-packs/web.md": "# Web\n",
+                "templates/audit-report.md": "# Audit Report\n",
+                "gates/check_diff_bloat.py": "# gate\n",
+                "docs/how-to-use.md": "# How To Use\n",
+            }
+            for rel, text in runtime_files.items():
+                path = toolkit / rel
+                path.parent.mkdir(parents=True, exist_ok=True)
+                path.write_text(text, encoding="utf-8")
             project = base / "project"
             project.mkdir()
             manifest = install_adapter.install(toolkit, project, "codex")
             self.assertEqual(manifest["skill_dir"], ".agents/skills")
             self.assertTrue((project / ".agents" / "skills" / "demo-skill" / "SKILL.md").exists())
-            self.assertIn(install_adapter.MARKER, (project / "AGENTS.md").read_text(encoding="utf-8"))
+            for rel in runtime_files:
+                self.assertTrue((project / ".engineering-os" / rel).exists(), rel)
+            plan = project / ".engineering-os" / "plan.md"
+            self.assertIn("status: draft", plan.read_text(encoding="utf-8"))
+            pointer = (project / "AGENTS.md").read_text(encoding="utf-8")
+            self.assertIn(install_adapter.MARKER, pointer)
+            self.assertIn("HARD APPROVAL GATE", pointer)
+            self.assertIn("WAITING FOR APPROVAL", pointer)
+            self.assertIn(".engineering-os/playbooks/", pointer)
             self.assertTrue(install_adapter.check(project)["ok"])
 
             installed = project / ".agents" / "skills" / "demo-skill" / "SKILL.md"
@@ -70,8 +92,14 @@ class NewToolTests(unittest.TestCase):
             self.assertFalse(install_adapter.check(project)["ok"])
             with self.assertRaises(SystemExit):
                 install_adapter.install(toolkit, project, "codex")
+            plan.write_text("status: approved\napproved_phase: phase-1\n", encoding="utf-8")
             install_adapter.install(toolkit, project, "codex", force=True)
             self.assertTrue(install_adapter.check(project)["ok"])
+            self.assertIn("status: approved", plan.read_text(encoding="utf-8"))
+
+            playbook = project / ".engineering-os" / "playbooks" / "new-project.md"
+            playbook.write_text("changed\n", encoding="utf-8")
+            self.assertFalse(install_adapter.check(project)["ok"])
 
     def test_freebuff_adapter_and_simple_cli(self):
         with tempfile.TemporaryDirectory() as tmp:
@@ -80,10 +108,24 @@ class NewToolTests(unittest.TestCase):
             self.assertEqual(install_adapter.main(["freebuff", "--project", str(project)]), 0)
             self.assertTrue((project / "AGENTS.md").exists())
             self.assertTrue((project / ".agents" / "skills" / "mode-router" / "SKILL.md").exists())
-            self.assertIn("/skill:mode-router", (project / "AGENTS.md").read_text(encoding="utf-8"))
-            manifest = json.loads((project / ".engineering-os" / "adapter-manifest.json").read_text(encoding="utf-8"))
+            runtime = project / ".engineering-os"
+            self.assertTrue((runtime / "playbooks" / "new-project.md").exists())
+            self.assertTrue((runtime / "playbooks" / "existing-project-audit.md").exists())
+            self.assertTrue((runtime / "core" / "mode-router.md").exists())
+            self.assertTrue((runtime / "core" / "principles.md").exists())
+            self.assertTrue((runtime / "stack-packs" / "nextjs-commerce.md").exists())
+            self.assertTrue((runtime / "templates" / "audit-report.md").exists())
+            self.assertTrue((runtime / "gates" / "check_diff_bloat.py").exists())
+            self.assertTrue((runtime / "agents" / "README.md").exists())
+            self.assertTrue((runtime / "docs" / "how-to-use.md").exists())
+            self.assertIn("status: draft", (runtime / "plan.md").read_text(encoding="utf-8"))
+            pointer = (project / "AGENTS.md").read_text(encoding="utf-8")
+            self.assertIn("/skill:mode-router", pointer)
+            self.assertIn("WAITING FOR APPROVAL", pointer)
+            manifest = json.loads((runtime / "adapter-manifest.json").read_text(encoding="utf-8"))
             self.assertEqual(manifest["agent"], "freebuff")
             self.assertEqual(manifest["pointer"], "AGENTS.md")
+            self.assertEqual(manifest["runtime_dir"], ".engineering-os")
             self.assertEqual(install_adapter.main(["check", "--project", str(project)]), 0)
 
     def test_cursor_pointer_frontmatter(self):

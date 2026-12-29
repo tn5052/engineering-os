@@ -5,7 +5,25 @@ description: Route any software task to the correct Engineering OS playbook, ris
 
 # Mode Router
 
-Read `core/mode-router.md`.
+Read the core router first:
+
+- Installed in a project: `.engineering-os/core/mode-router.md`
+- Inside the Engineering OS toolkit repo: `core/mode-router.md`
+
+Then read the selected playbook:
+
+- Installed in a project: `.engineering-os/playbooks/<name>.md`
+- Inside the toolkit repo: `playbooks/<name>.md`
+
+Reference mapping in an installed project: `core/`, `playbooks/`, `stack-packs/`, `templates/`, `gates/`, and `agents/` live under `.engineering-os/`. Skills live in the agent skill folder, for example `.agents/skills/<name>/SKILL.md`.
+
+## Hard Approval Gate
+
+- New project, remediation, red risk, or expected change over 5 files or 300 lines: first reply is plan only. No Write, Edit, package install, migration, or code generation. End with `WAITING FOR APPROVAL`.
+- Build starts only after explicit user approval for a named phase, for example `APPROVED PHASE 1`. Approval for one phase is not approval for the next phase or the full app.
+- If instructions conflict, the stricter instruction wins. Plan-only plus a build spec in the same prompt means plan only, and the spec is context. Stop and ask if still unclear.
+- `.engineering-os/plan.md` status must be approved before a large build. Change status only after explicit user approval.
+- Stay inside the approved file and line budget. Budget cross means stop and ask.
 
 Output routing before editing:
 
@@ -18,6 +36,8 @@ Stack pack:
 Gates:
 Agents:
 Approval needed:
+Plan status:
+Budget:
 Evidence required:
 Stop conditions:
 ```
@@ -35,4 +55,4 @@ Commerce logic also loads logic-test-pack.
 Large audit, many files, long logs, or third-party pack also loads token-cost-control.
 Load one primary stack pack after project doctor detects stack.
 Third-party skill loads only when registry status is approved-optional and pinned_ref exists. Eval status is not approval. Adapted status means use core pattern.
-Cleanup, dead code, duplication, simplify, and rewrite decision route to `playbooks/code-cleanup.md`.
+Cleanup, dead code, duplication, simplify, and rewrite decision route to the code-cleanup playbook.

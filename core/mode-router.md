@@ -2,6 +2,17 @@
 
 The mode router chooses the playbook before code is touched.
 
+Installed path note: in a user project this file lives at `.engineering-os/core/mode-router.md`. References to `core/`, `playbooks/`, `stack-packs/`, `templates/`, `gates/`, and `agents/` resolve under `.engineering-os/`. Skills resolve in the agent skill folder, for example `.agents/skills/<name>/SKILL.md`.
+
+## Step 0: Hard Approval Gate
+
+- New project, remediation, red risk, or expected change over 5 files or 300 lines: first reply is plan only. No Write, Edit, package install, migration, or code generation. End with `WAITING FOR APPROVAL`.
+- Build starts only after explicit user approval for a named phase, for example `APPROVED PHASE 1`. Approval for one phase is not approval for the next phase or the full app.
+- If instructions conflict, the stricter instruction wins. Plan-only plus a build spec in the same prompt means plan only, and the spec is context. Stop and ask if still unclear.
+- `.engineering-os/plan.md` status must be approved before a large build. Change status only after explicit user approval.
+- Stay inside the approved file and line budget. Budget cross means stop and ask.
+- Small green task stays small. This gate does not force a plan ceremony for copy, docs, or isolated small fixes.
+
 ## Step 1: Project Type
 
 | Signal | Route |
@@ -106,6 +117,9 @@ Run gates that match the diff. Skipped gate needs reason in evidence.
 
 Stop and ask for approval when:
 
+- No explicit approval for the current phase on a large task
+- Approved file or line budget would be crossed
+- Instructions conflict and stricter reading is still unclear
 - Scope changes from audit to fix
 - Red-risk area is touched
 - Database migration is destructive
@@ -139,6 +153,8 @@ Stack pack:
 Gates:
 Agents:
 Approval needed:
+Plan status:
+Budget:
 Evidence required:
 Stop conditions:
 ```

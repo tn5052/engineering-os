@@ -1,5 +1,7 @@
 # Playbook: New Project
 
+Installed path note: in a user project this file lives at `.engineering-os/playbooks/new-project.md`. References to `core/`, `playbooks/`, `stack-packs/`, `templates/`, `gates/`, and `agents/` resolve under `.engineering-os/`. Skills resolve in the agent skill folder, for example `.agents/skills/<name>/SKILL.md`.
+
 ## Trigger
 
 User has an idea, empty repo, or wants a new website, app, API, or tool.
@@ -14,6 +16,18 @@ User has an idea, empty repo, or wants a new website, app, API, or tool.
 - Data sensitivity
 - Success metrics
 - Non-goals
+
+## Step 0: Plan Approval Gate
+
+New project work starts with plan only. No Write, Edit, package install, migration, or code generation in the first reply.
+
+Plan output must cover: product, users, business rules, domain model, API contracts, database model, auth and permissions, threat model, stack options with recommendation, design system, performance and accessibility budgets, quality gates, walking skeleton, file and line budget, risks, and open questions.
+
+End the plan reply with exactly: `WAITING FOR APPROVAL`
+
+Build starts only after explicit user approval for a named phase, for example `APPROVED PHASE 1`. Approval for the walking skeleton is not approval for the full app. If the same prompt contains plan-only instructions and a build spec, the stricter instruction wins: plan only, spec is context.
+
+`.engineering-os/plan.md` status must be approved before build. Change status only after explicit user approval.
 
 ## Steps
 
@@ -31,8 +45,8 @@ User has an idea, empty repo, or wants a new website, app, API, or tool.
 12. Set design system on day one: tokens, components, states, responsive rules, focus rule, content rules.
 13. Set performance and accessibility budgets on day one: critical routes, device and network profile, bundle and image budget, axe and keyboard check.
 14. Set token budget for agent context: core rules, skill load rule, context pack limit.
-15. Build walking skeleton: smallest real end-to-end flow.
-16. Build features in vertical slices.
+15. Build walking skeleton: smallest real end-to-end flow. Only after approved phase.
+16. Build features in vertical slices. One approved phase at a time.
 17. Run simplify pass on every diff.
 18. Verify each slice with tests and real artifact checks.
 19. Independent review.
@@ -65,6 +79,7 @@ Use one pack from `stack-packs/` after stack decision.
 
 ## Rules
 
+- No build before explicit phase approval.
 - No generic layers before real need.
 - No shared Utils dumping ground.
 - Cross-feature code goes through public entry point, not internals.
@@ -80,6 +95,9 @@ Use one pack from `stack-packs/` after stack decision.
 
 ## Stop Conditions
 
+- No explicit approval for the current phase
+- Approved file or line budget would be crossed
+- Instructions conflict and stricter reading is still unclear
 - Business rule unclear for money, auth, or permissions
 - Stack choice has major cost or lock-in
 - Data model affects billing or legal records

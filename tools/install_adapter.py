@@ -1,15 +1,23 @@
 #!/usr/bin/env python3
-"""Install Engineering OS skills into an agent-specific project layout.
+"""Install Engineering OS into an agent-specific project layout.
 
 Simple use, from inside your project folder:
 
-    python3 /path/to/engineering-os/tools/install_adapter.py freebuff
-    python3 /path/to/engineering-os/tools/install_adapter.py check
-    python3 /path/to/engineering-os/tools/install_adapter.py list
+    python3 ~/tools/engineering-os/tools/install_adapter.py freebuff
+    python3 ~/tools/engineering-os/tools/install_adapter.py check
+    python3 ~/tools/engineering-os/tools/install_adapter.py list
 
 Old flag style still works:
 
     python3 tools/install_adapter.py --toolkit . --project /path/to/project --agent codex
+
+Installed runtime pack:
+- Skills go to the agent skill folder, for example .agents/skills/.
+- Playbooks, core, agents, stack-packs, templates, and gates go to
+  .engineering-os/ inside the project, so the agent can actually read them.
+- .engineering-os/plan.md holds plan and approval state.
+- Evals, third-party files, provenance, and toolkit tests are not copied.
+  They are not runtime files for a user project.
 """
 
 import argparse
@@ -37,6 +45,29 @@ AGENT_NOTES = {
     "freebuff": "Freebuff: skills load as /skill:<name>, example /skill:mode-router.",
 }
 
+# Runtime folders copied into <project>/.engineering-os/<folder>/.
+# Without these, skills and playbooks reference files the agent cannot read.
+RUNTIME_DIRS = ("playbooks", "core", "agents", "stack-packs", "templates", "gates")
+RUNTIME_FILES = ("docs/how-to-use.md",)
+SKIP_DIRS = {"__pycache__"}
+
+PLAN_TEXT = """# Engineering OS Plan
+
+status: draft
+approved_phase: none
+max_files: 10
+max_lines: 600
+
+## Plan
+
+Not written yet.
+
+## Approval
+
+Status changes to approved only after explicit user approval for a named phase.
+Approval for one phase is not approval for the next phase or the full app.
+"""
+
 
 def default_toolkit():
     return Path(__file__).resolve().parents[1]
@@ -54,10 +85,36 @@ def pointer_text(agent, skill_dir):
         MARKER,
         "# Engineering OS",
         "",
-        "Before editing, classify: new or existing project, green/yellow/red risk, playbook, evidence required.",
-        "Existing project means audit before change. Audit mode is read-only unless fixes are requested.",
-        "Do not claim done without evidence. Do not weaken tests. Search reuse before creating new code.",
-        f"Load only needed skills from `{skill_dir}`.",
+        "Runtime files are installed in this project:",
+        f"- Skills: `{skill_dir}/<name>/SKILL.md`. Load only needed skills.",
+        "- Playbooks: `.engineering-os/playbooks/`",
+        "- Core router and principles: `.engineering-os/core/`",
+        "- Stack packs: `.engineering-os/stack-packs/`",
+        "- Templates: `.engineering-os/templates/`",
+        "- Gates: `.engineering-os/gates/`",
+        "- Agent roles: `.engineering-os/agents/`",
+        "- How to use: `.engineering-os/docs/how-to-use.md`",
+        "- Plan and approval state: `.engineering-os/plan.md`",
+        "",
+        "Reference mapping: when a skill or playbook mentions `core/`, `playbooks/`,",
+        "`stack-packs/`, `templates/`, `gates/`, or `agents/`, read it under",
+        f"`.engineering-os/`. When it mentions `skills/<name>/SKILL.md`, read `{skill_dir}/<name>/SKILL.md`.",
+        "",
+        "HARD APPROVAL GATE:",
+        "- Before editing, classify: new or existing project, green/yellow/red risk, playbook, evidence required.",
+        "- New project, remediation, red risk, or expected change over 5 files or 300 lines:",
+        "  first reply is plan only. No Write, Edit, package install, migration, or code generation.",
+        "  End the reply with: WAITING FOR APPROVAL",
+        "- Build starts only after explicit user approval for a named phase, for example APPROVED PHASE 1.",
+        "  Approval for one phase is not approval for the next phase or the full app.",
+        "- If instructions conflict, the stricter instruction wins. Plan-only plus a build spec in",
+        "  the same prompt means plan only, and the spec is context. Stop and ask if still unclear.",
+        "- `.engineering-os/plan.md` status must be approved before a large build.",
+        "  Change status only after explicit user approval.",
+        "- Existing project audit is read-only unless fixes are requested and approved.",
+        "- Stay inside the approved file and line budget. Budget cross means stop and ask.",
+        "- Do not claim done without evidence. Do not weaken tests. Search reuse before creating new code.",
+        "",
         "Core rule: AI proposes, tools measure, gates decide, evidence proves, human approves risk.",
     ]
     if agent in AGENT_NOTES:
@@ -90,6 +147,33 @@ def write_pointer(project, agent, skill_dir, force=False):
     return rel
 
 
+def planned_copies(toolkit, project, skill_dir):
+    """Return list of (source_path, dest_rel, source_rel) for every copied file."""
+    planned = []
+    skills_src = toolkit / "skills"
+    for skill in sorted(path for path in skills_src.iterdir() if path.is_dir()):
+        src = skill / "SKILL.md"
+        if not src.exists():
+            continue
+        planned.append((src, f"{skill_dir}/{skill.name}/SKILL.md", f"skills/{skill.name}/SKILL.md"))
+    for folder in RUNTIME_DIRS:
+        src_dir = toolkit / folder
+        if not src_dir.exists():
+            continue
+        for src in sorted(path for path in src_dir.rglob("*") if path.is_file()):
+            rel = src.relative_to(src_dir)
+            if any(part in SKIP_DIRS or part.startswith(".") for part in rel.parts):
+                continue
+            if src.suffix == ".pyc":
+                continue
+            planned.append((src, f".engineering-os/{folder}/{rel.as_posix()}", f"{folder}/{rel.as_posix()}"))
+    for rel in RUNTIME_FILES:
+        src = toolkit / rel
+        if src.exists():
+            planned.append((src, f".engineering-os/{rel}", rel))
+    return planned
+
+
 def install(toolkit, project, agent, force=False):
     toolkit = Path(toolkit)
     project = Path(project)
@@ -101,27 +185,37 @@ def install(toolkit, project, agent, force=False):
         )
     project.mkdir(parents=True, exist_ok=True)
     skill_dir = AGENTS[agent]["skills"]
-    files = []
+    planned = planned_copies(toolkit, project, skill_dir)
     errors = []
-    for skill in sorted(path for path in skills_src.iterdir() if path.is_dir()):
-        src = skill / "SKILL.md"
-        if not src.exists():
-            continue
-        dest = project / skill_dir / skill.name / "SKILL.md"
-        rel = str(dest.relative_to(project))
+    for src, dest_rel, _source_rel in planned:
+        dest = project / dest_rel
         if dest.exists() and sha256(dest) != sha256(src) and not force:
-            errors.append(f"Refusing to overwrite changed file: {rel}")
-            continue
-        dest.parent.mkdir(parents=True, exist_ok=True)
-        shutil.copyfile(src, dest)
-        files.append({"path": rel, "sha256": sha256(dest), "source": f"skills/{skill.name}/SKILL.md"})
+            errors.append(f"Refusing to overwrite changed file: {dest_rel}")
     if errors:
         raise SystemExit("\n".join(errors) + "\nUse --force only after reviewing drift.")
+    files = []
+    for src, dest_rel, source_rel in planned:
+        dest = project / dest_rel
+        dest.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copyfile(src, dest)
+        files.append({"path": dest_rel, "sha256": sha256(dest), "source": source_rel})
+    # Plan file is user and agent state. Create once, never overwrite on reinstall.
+    plan_path = project / ".engineering-os" / "plan.md"
+    plan_path.parent.mkdir(parents=True, exist_ok=True)
+    if not plan_path.exists():
+        plan_path.write_text(PLAN_TEXT, encoding="utf-8")
+    files.append({"path": ".engineering-os/plan.md", "sha256": sha256(plan_path), "source": "generated-plan"})
     pointer = write_pointer(project, agent, skill_dir, force=force)
     files.append({"path": pointer, "sha256": sha256(project / pointer), "source": "generated-pointer"})
-    manifest = {"agent": agent, "skill_dir": skill_dir, "pointer": pointer, "files": files}
+    manifest = {
+        "agent": agent,
+        "skill_dir": skill_dir,
+        "pointer": pointer,
+        "runtime_dir": ".engineering-os",
+        "plan": ".engineering-os/plan.md",
+        "files": files,
+    }
     manifest_path = project / ".engineering-os" / "adapter-manifest.json"
-    manifest_path.parent.mkdir(parents=True, exist_ok=True)
     manifest_path.write_text(json.dumps(manifest, indent=2, sort_keys=True) + "\n", encoding="utf-8")
     return manifest
 
@@ -137,10 +231,14 @@ def check(project):
         path = project / item["path"]
         if not path.exists():
             errors.append(f"missing {item['path']}")
-        elif item.get("source") != "generated-pointer" and sha256(path) != item.get("sha256"):
+        elif item.get("source") == "generated-pointer":
+            if MARKER not in path.read_text(encoding="utf-8"):
+                errors.append(f"pointer marker missing {item['path']}")
+        elif item.get("source") == "generated-plan":
+            if "status:" not in path.read_text(encoding="utf-8"):
+                errors.append(f"plan status missing {item['path']}")
+        elif sha256(path) != item.get("sha256"):
             errors.append(f"drift {item['path']}")
-        elif item.get("source") == "generated-pointer" and MARKER not in path.read_text(encoding="utf-8"):
-            errors.append(f"pointer marker missing {item['path']}")
     return {"ok": not errors, "agent": manifest.get("agent"), "files": len(manifest.get("files", [])), "errors": errors}
 
 
@@ -198,10 +296,13 @@ def main(argv=None):
         print(f"Installed Engineering OS for {agent}: {len(manifest['files'])} files")
         print(f"Pointer: {manifest['pointer']}")
         print(f"Skills: {manifest['skill_dir']}")
+        print("Runtime: .engineering-os/ (playbooks, core, agents, stack-packs, templates, gates)")
+        print("Plan: .engineering-os/plan.md (status draft until you approve a phase)")
         print("")
         print(f"Next: open {agent} in this project and paste:")
         print("Use Engineering OS. First route this task: new or existing, risk, playbook, skills, gates, evidence.")
-        print("If existing project, audit read-only first. Do not change code yet.")
+        print("New project or large task: plan only, end with WAITING FOR APPROVAL.")
+        print("Existing project audit: read-only first. Do not change code yet.")
         print("")
         print("Check drift later: run this same script with check instead of the agent name.")
     return 0
