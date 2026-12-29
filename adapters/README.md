@@ -1,8 +1,8 @@
 # Adapters
 
-Engineering OS has one core. Agent-specific files are installed from core skills plus a small pointer file.
+Engineering OS has one core. Agent-specific files are installed from core skills, a runtime pack, and a small pointer file.
 
-Last checked: 2026-12-28. Verify paths again before adding a new agent target, because agent tools change fast.
+Last checked: 2026-12-29. Verify paths again before adding a new agent target, because agent tools change fast.
 
 New user? Start with [Quick Start](../docs/quick-start.md). It covers clone, install, update, check, and uninstall.
 
@@ -51,12 +51,19 @@ python3 tools/install_adapter.py --project /path/to/project --check
 Installer behavior:
 
 - Copies `skills/*/SKILL.md` into agent skill folder.
-- Writes small pointer block with Engineering OS markers.
-- Writes `.engineering-os/adapter-manifest.json` with file hashes.
-- Refuses to overwrite changed skill file unless `--force` is used after drift review.
+- Copies runtime pack into `.engineering-os/`: `playbooks/`, `core/`, `agents/`, `stack-packs/`, `templates/`, `gates/`, and `docs/how-to-use.md`.
+- Creates `.engineering-os/plan.md` with `status: draft` if missing. Reinstall and `--force` never overwrite it.
+- Writes pointer block with runtime file map, reference mapping, and hard approval gate.
+- Writes `.engineering-os/adapter-manifest.json` with file hashes for skills and runtime files.
+- Refuses to overwrite changed skill or runtime file unless `--force` is used after drift review.
 - Cursor pointer gets `alwaysApply: true` frontmatter when file is created by installer.
 - Existing pointer file without marker gets block appended, except Cursor rule file needs `--force` to append.
 - Toolkit path auto-detects from script location. Project path defaults to current folder.
+- Not copied: eval fixtures, third-party registry files, provenance, toolkit tests.
+
+Why runtime pack exists: skills reference `core/mode-router.md` and playbooks reference `stack-packs/`, `templates/`, and `gates/`. If those files stay only in the toolkit clone, the agent in a user project cannot read them and improvises. Pointer reference mapping resolves those paths under `.engineering-os/`.
+
+Hard approval gate in pointer: new project, remediation, red risk, or expected change over 5 files or 300 lines means first reply is plan only, ending with `WAITING FOR APPROVAL`. Build starts only after explicit approval for a named phase. Conflicting instructions resolve to the stricter instruction.
 
 ## Support Tiers
 
@@ -79,10 +86,13 @@ Installer behavior:
 | OpenCode | `opencode` | `AGENTS.md` pointer block | `.opencode/skills/<name>/SKILL.md` |
 | Generic | `generic` | `ENGINEERING_OS.md` | `.engineering-os/skills/<name>/SKILL.md` |
 
+All primary adapters also get the same `.engineering-os/` runtime pack and plan file.
+
 Freebuff notes:
 
 - Project instructions: `AGENTS.md` in project root, read at chat start. `CLAUDE.md` is fallback.
 - Project skills: `.agents/skills/<name>/SKILL.md`, shown as `/skill:<name>`.
+- Playbooks and runtime files: `.engineering-os/` in project root. Agent reads them when pointer or skill routes there.
 - Global instructions file `~/.AGENTS.md` is not touched by installer.
 - MCP config `.agents/mcp.json` is not created by installer.
 
@@ -114,12 +124,13 @@ Other agents can use generic install or shared `.agents/skills/` when supported:
 ## Adapter Rules
 
 - Core is manually edited.
-- Adapter skill files are copied from core.
-- Manifest hashes detect drift.
-- Drift check fails when copied skill file is manually changed or missing.
-- One canonical instruction source: project `AGENTS.md` plus Engineering OS core.
+- Adapter skill files and runtime pack files are copied from core.
+- Manifest hashes detect drift in skills and runtime files.
+- Drift check fails when copied skill or runtime file is manually changed or missing.
+- Plan file is state, not drift. Check only verifies it exists and has a status line.
+- One canonical instruction source: project pointer plus `.engineering-os/` runtime pack.
 - Pointer files must stay small. Do not copy full rules into every agent file.
 - Shared skill folder preference: `.agents/skills/` where the agent supports it.
 - Agent-specific skill folders are used only when shared folder is not supported or installer key chooses it.
 - Unsupported features fall back in this order: native hooks, git hooks, CI gates, evidence validator, manual checklist.
-- After core skill change, reinstall adapter and run drift check.
+- After core skill or playbook change, reinstall adapter and run drift check.

@@ -47,7 +47,8 @@ Then open your agent in the project and paste:
 
 ```text
 Use Engineering OS. First route this task: new or existing, risk, playbook, skills, gates, evidence.
-If existing project, audit read-only first. Do not change code yet.
+New project or large task: plan only, end with WAITING FOR APPROVAL.
+Existing project audit: read-only first. Do not change code yet.
 ```
 
 Full guide with update, check, uninstall, and Windows notes: [docs/quick-start.md](docs/quick-start.md).
@@ -69,13 +70,25 @@ Details, secondary agents, and drift rules: [adapters/README.md](adapters/README
 
 ## What Gets Installed In Your Project
 
-Only skills plus a small pointer. The whole toolkit is not copied into your app.
+Skills plus the runtime pack the agent needs to read. Without the runtime pack, skills reference playbooks and core files that do not exist in your project.
 
 | File or folder | Purpose |
 | --- | --- |
-| Pointer file, for example `AGENTS.md` | Small Engineering OS block between markers. Existing file text is kept. |
+| Pointer file, for example `AGENTS.md` | Engineering OS block between markers, with runtime file map and hard approval gate. Existing file text is kept. |
 | Skills folder, for example `.agents/skills/` | Copied skills. Freebuff loads them as `/skill:<name>`. |
+| `.engineering-os/playbooks/` | New project, audit, feature, bug fix, cleanup, review, remediation, release playbooks. |
+| `.engineering-os/core/` | Mode router and principles. |
+| `.engineering-os/stack-packs/` | Next.js commerce, Python API, mobile, web, backend packs. |
+| `.engineering-os/templates/` | Audit report, ledgers, scorecards, configs, CI workflow template. |
+| `.engineering-os/gates/` | Deterministic check scripts the agent can run in your project. |
+| `.engineering-os/agents/` | Agent roles and access rules. |
+| `.engineering-os/docs/how-to-use.md` | Daily prompts. |
+| `.engineering-os/plan.md` | Plan and approval state. Starts as `status: draft`. Reinstall never overwrites it. |
 | `.engineering-os/adapter-manifest.json` | Hash list for drift check. |
+
+Not copied: eval fixtures, third-party registry files, provenance, and toolkit tests. Those are toolkit maintenance files, not runtime files for your app.
+
+Hard approval gate: new project, remediation, red risk, or expected change over 5 files or 300 lines means first reply is plan only, ending with `WAITING FOR APPROVAL`. Build starts only after explicit approval for a named phase.
 
 Check install later, from your project folder:
 
@@ -105,6 +118,7 @@ Daily flow:
 ```text
 Route task
 -> Plan
+-> Approval gate
 -> Reuse search
 -> Build small slice
 -> Simplify pass
@@ -175,9 +189,10 @@ python3 -m unittest discover -s tests -v
 Implemented:
 
 - Mode router, playbooks, core quality skills, stack packs
+- Hard approval gate in pointer, mode router, and new-project playbook, with plan state file
 - Gates for diff bloat, scope, secrets, test weakening, architecture, performance, duplication, unused exports, debt, migration, dependency, token budget
 - Eval fixtures, fixture validator, agent eval prompt and scoring, skill trigger matrix
-- Adapter installer for Freebuff, Codex, Claude Code, Cursor, Antigravity, Copilot, OpenCode, generic, with drift check
+- Adapter installer for Freebuff, Codex, Claude Code, Cursor, Antigravity, Copilot, OpenCode, generic, with runtime pack install and drift check
 - Third-party skill registry with audits and contribution loop
 - CI workflow template
 
